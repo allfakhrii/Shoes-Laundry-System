@@ -129,48 +129,48 @@ export function DailyCashRecapPage({
       </div>
 
       <div className="kpi-grid-4">
-        <div className="kpi-stat-card is-powder">
-          <div className="kpi-stat-top">
-            <span className="kpi-stat-label">Total DP</span>
-            <span className="kpi-stat-icon">
-              <WalletIcon size={18} />
-            </span>
+        <div className="kpi-card is-powder">
+          <div className="kpi-icon-circle">
+            <WalletIcon size={20} />
           </div>
-          <div className="kpi-stat-value">{formatRupiah(summary.totalDp)}</div>
-          <div className="kpi-stat-sub">Pembayaran uang muka</div>
+          <div>
+            <div className="kpi-label">Total DP</div>
+            <div className="kpi-value-md">{formatRupiah(summary.totalDp)}</div>
+            <div className="kpi-subtext">Pembayaran uang muka</div>
+          </div>
         </div>
 
-        <div className="kpi-stat-card is-bone">
-          <div className="kpi-stat-top">
-            <span className="kpi-stat-label">Pelunasan</span>
-            <span className="kpi-stat-icon">
-              <CheckCircleIcon size={18} />
-            </span>
+        <div className="kpi-card is-bone">
+          <div className="kpi-icon-circle">
+            <CheckCircleIcon size={20} />
           </div>
-          <div className="kpi-stat-value">{formatRupiah(summary.totalPelunasan)}</div>
-          <div className="kpi-stat-sub">Pembayaran sisa tagihan</div>
+          <div>
+            <div className="kpi-label">Pelunasan</div>
+            <div className="kpi-value-md">{formatRupiah(summary.totalPelunasan)}</div>
+            <div className="kpi-subtext">Pembayaran sisa tagihan</div>
+          </div>
         </div>
 
-        <div className="kpi-stat-card is-success">
-          <div className="kpi-stat-top">
-            <span className="kpi-stat-label">Kas Masuk</span>
-            <span className="kpi-stat-icon">
-              <TrendingUpIcon size={18} />
-            </span>
+        <div className="kpi-card is-success">
+          <div className="kpi-icon-circle" style={{ color: 'var(--color-success-text)' }}>
+            <TrendingUpIcon size={20} />
           </div>
-          <div className="kpi-stat-value">{formatRupiah(summary.kasMasuk)}</div>
-          <div className="kpi-stat-sub">Total DP + Pelunasan</div>
+          <div>
+            <div className="kpi-label">Kas Masuk</div>
+            <div className="kpi-value-md">{formatRupiah(summary.kasMasuk)}</div>
+            <div className="kpi-subtext">Total DP + Pelunasan</div>
+          </div>
         </div>
 
-        <div className="kpi-stat-card">
-          <div className="kpi-stat-top">
-            <span className="kpi-stat-label">Jumlah Transaksi</span>
-            <span className="kpi-stat-icon">
-              <ReceiptIcon size={18} />
-            </span>
+        <div className="kpi-card is-powder">
+          <div className="kpi-icon-circle">
+            <ReceiptIcon size={20} />
           </div>
-          <div className="kpi-stat-value">{summary.jumlahTransaksi}</div>
-          <div className="kpi-stat-sub">Transaksi tercatat</div>
+          <div>
+            <div className="kpi-label">Jumlah Transaksi</div>
+            <div className="kpi-value-md">{summary.jumlahTransaksi}</div>
+            <div className="kpi-subtext">Transaksi tercatat</div>
+          </div>
         </div>
       </div>
 
