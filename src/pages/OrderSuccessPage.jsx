@@ -1,165 +1,168 @@
 import { useState } from 'react';
 import { BarcodeSvg } from '../components/BarcodeSvg';
-import { BarcodeIcon, CheckCircleIcon, PrinterIcon } from '../components/Icons';
-import { StatusBadge } from '../components/StatusBadge';
+import { BarcodeIcon, CheckIcon, PrinterIcon } from '../components/Icons';
 import { SAMPLE_ORDER_SUCCESS, formatRupiah } from '../data/mockData';
 
 export function OrderSuccessPage({ onNotify }) {
   const [previewMode, setPreviewMode] = useState(null); // 'nota' | 'barcode' | null
   const order = SAMPLE_ORDER_SUCCESS;
+  const serviceNames = order.layanan.map((item) => item.nama).join(', ');
 
   return (
     <>
-      <section className="card" style={{ maxWidth: '760px', margin: '0 auto', width: '100%' }}>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            textAlign: 'center',
-            gap: '10px',
-            paddingBottom: '20px',
-            borderBottom: '1px solid var(--color-border)',
-          }}
-        >
-          <div
-            style={{
-              width: '60px',
-              height: '60px',
-              borderRadius: '50%',
-              backgroundColor: 'var(--color-success-bg)',
-              color: 'var(--color-success-text)',
-              display: 'grid',
-              placeItems: 'center',
-            }}
-          >
-            <CheckCircleIcon size={30} />
+      <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+        <div className="banner-bone">
+          <div className="banner-icon-navy">
+            <CheckIcon size={20} />
           </div>
-          <h2 style={{ fontSize: '22px' }}>Pesanan Berhasil Dibuat</h2>
-          <p className="card-subtitle">
-            Pesanan telah masuk ke antrean workshop dengan ID berikut:
-          </p>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              backgroundColor: 'var(--color-powder-blue-soft)',
-              padding: '8px 16px',
-              borderRadius: 'var(--radius-pill)',
-            }}
-          >
-            <strong style={{ fontSize: '16px', color: 'var(--color-royal-blue)' }}>
-              {order.id_pesanan}
-            </strong>
-            <StatusBadge status="antrean_masuk" />
+          <div>
+            <h2 style={{ fontSize: '20px', fontWeight: 800 }}>Pesanan berhasil dibuat!</h2>
+            <p style={{ fontSize: '13.5px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+              Pesanan Anda telah tercatat dengan ID berikut:
+            </p>
           </div>
         </div>
 
-        <div className="grid-2" style={{ marginTop: '20px' }}>
-          <div className="card-bone">
-            <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: '8px' }}>
-              DATA PELANGGAN & SEPATU
+        <div className="order-success-grid">
+          {/* Kolom Kiri: Ringkasan Pesanan */}
+          <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
+            <div className="detail-kv-list">
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">ID Pesanan</span>
+                <strong style={{ color: 'var(--color-royal-blue)' }}>: {order.id_pesanan}</strong>
+              </div>
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Pelanggan</span>
+                <span className="detail-kv-value">: {order.pelanggan.nama}</span>
+              </div>
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Sepatu</span>
+                <span className="detail-kv-value">: {order.sepatu.merek}</span>
+              </div>
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Estimasi Selesai</span>
+                <span className="detail-kv-value">: {order.estimasi_selesai}</span>
+              </div>
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Layanan</span>
+                <span className="detail-kv-value">: {serviceNames}</span>
+              </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '14px' }}>
-              <div>
-                <strong>Pelanggan:</strong> {order.pelanggan.nama}
+
+            <hr style={{ border: 'none', borderTop: '1px solid var(--color-border)', margin: 0 }} />
+
+            <div className="detail-kv-list">
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Total</span>
+                <strong style={{ color: 'var(--color-royal-blue)' }}>: {formatRupiah(order.total_tagihan)}</strong>
               </div>
-              <div>
-                <strong>WhatsApp:</strong> {order.pelanggan.whatsapp}
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">DP</span>
+                <span className="detail-kv-value">: {formatRupiah(order.dp_dibayar)}</span>
               </div>
-              <div>
-                <strong>Merek Sepatu:</strong> {order.sepatu.merek}
-              </div>
-              <div>
-                <strong>Catatan Kondisi:</strong> {order.sepatu.catatan_kondisi}
-              </div>
-              <div>
-                <strong>Estimasi Selesai:</strong> {order.estimasi_selesai}
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Sisa</span>
+                <strong style={{ color: 'var(--color-royal-blue)' }}>: {formatRupiah(order.sisa_tagihan)}</strong>
               </div>
             </div>
           </div>
 
-          <div className="card-bone">
-            <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-muted)', marginBottom: '8px' }}>
-              RINCIAN LAYANAN & PEMBAYARAN
+          {/* Kolom Tengah: Pratinjau Nota Pembayaran */}
+          <div className="receipt-mini-card">
+            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-royal-blue)' }}>
+              Nota Pembayaran
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '14px' }}>
-              {order.layanan.map((item) => (
-                <div key={item.nama} className="receipt-row">
-                  <span>{item.nama}</span>
-                  <strong>{formatRupiah(item.harga)}</strong>
+            <div className="receipt-paper">
+              <div style={{ textAlign: 'center', marginBottom: '4px' }}>
+                <div style={{ fontWeight: 800, fontSize: '13.5px', color: 'var(--color-royal-blue)' }}>
+                  Laundry Sepatu
                 </div>
-              ))}
-              <hr style={{ border: 'none', borderTop: '1px solid rgba(22,38,96,0.12)', margin: '2px 0' }} />
+                <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                  Nota Penerimaan Resmi
+                </div>
+              </div>
+              <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)', textAlign: 'center', marginBottom: '4px' }}>
+                ID Pesanan: {order.id_pesanan}
+              </div>
+              <hr style={{ border: 'none', borderTop: '1px dashed var(--color-border-strong)', margin: '2px 0' }} />
               <div className="receipt-row">
-                <span>Total Tagihan</span>
+                <span>Total</span>
                 <strong>{formatRupiah(order.total_tagihan)}</strong>
               </div>
               <div className="receipt-row">
-                <span>DP Dibayar</span>
-                <span style={{ color: 'var(--color-success-text)', fontWeight: 600 }}>
-                  {formatRupiah(order.dp_dibayar)}
-                </span>
+                <span>DP</span>
+                <span>{formatRupiah(order.dp_dibayar)}</span>
               </div>
               <div className="receipt-row">
-                <span>Sisa Tagihan</span>
-                <strong style={{ color: 'var(--color-royal-blue)' }}>
-                  {formatRupiah(order.sisa_tagihan)}
-                </strong>
+                <span>Sisa</span>
+                <strong>{formatRupiah(order.sisa_tagihan)}</strong>
               </div>
+              <hr style={{ border: 'none', borderTop: '1px dashed var(--color-border-strong)', margin: '4px 0 2px' }} />
+              <div style={{ textAlign: 'center', fontSize: '11.5px', color: 'var(--color-text-muted)' }}>
+                Terima Kasih!
+              </div>
+            </div>
+          </div>
+
+          {/* Kolom Kanan: Pratinjau Barcode Tag */}
+          <div className="barcode-preview-card">
+            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-royal-blue)', alignSelf: 'flex-start' }}>
+              Barcode Tag
+            </div>
+            <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+              <BarcodeSvg value={order.id_pesanan} />
+              <strong style={{ fontSize: '13.5px', letterSpacing: '0.04em', color: 'var(--color-royal-blue)' }}>
+                {order.id_pesanan}
+              </strong>
             </div>
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '10px',
-            justifyContent: 'center',
-            marginTop: '24px',
-          }}
-        >
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setPreviewMode('nota')}
-          >
-            <PrinterIcon />
-            Cetak Nota
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setPreviewMode('barcode')}
-          >
-            <BarcodeIcon />
-            Cetak Barcode Tag
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => onNotify('Navigasi ke langkah 1: Pesanan Baru')}
-          >
-            Pesanan Baru
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => onNotify('Navigasi ke halaman Daftar Pesanan')}
-          >
-            Ke Daftar
-          </button>
+        <div className="action-footer-bar">
+          <div className="action-group">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setPreviewMode('nota')}
+            >
+              <PrinterIcon />
+              Cetak Nota
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setPreviewMode('barcode')}
+            >
+              <BarcodeIcon />
+              Cetak Barcode Tag
+            </button>
+          </div>
+
+          <div className="action-group">
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => onNotify('Navigasi ke langkah 1: Pesanan Baru')}
+            >
+              Pesanan Baru
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => onNotify('Navigasi ke halaman Daftar Pesanan')}
+            >
+              Ke Daftar
+            </button>
+          </div>
         </div>
       </section>
 
       {previewMode === 'nota' && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal-card modal-card-wide">
-            <h3 style={{ fontSize: '18px' }}>Pratinjau Nota Pesanan</h3>
-            <div className="receipt-box">
-              <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '15px' }}>
+            <h3 style={{ fontSize: '18px' }}>Cetak Nota Pembayaran</h3>
+            <div className="receipt-paper" style={{ padding: '18px', fontSize: '13.5px' }}>
+              <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '15px', color: 'var(--color-royal-blue)' }}>
                 LAUNDRY SEPATU · NOTA RESMI
               </div>
               <div className="receipt-row">
@@ -230,12 +233,12 @@ export function OrderSuccessPage({ onNotify }) {
       {previewMode === 'barcode' && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal-card">
-            <h3 style={{ fontSize: '18px' }}>Pratinjau Barcode Tag</h3>
-            <p className="card-subtitle">
+            <h3 style={{ fontSize: '18px' }}>Cetak Barcode Tag</h3>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               Isi barcode menggunakan <code>id_pesanan</code> untuk ditempel pada tag sepatu.
             </p>
-            <div className="barcode-box">
-              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-muted)' }}>
+            <div className="barcode-preview-card">
+              <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--color-text-muted)' }}>
                 {order.sepatu.merek} · {order.pelanggan.nama}
               </div>
               <BarcodeSvg value={order.id_pesanan} />

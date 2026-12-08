@@ -7,30 +7,26 @@ import { OrderSuccessPage } from './pages/OrderSuccessPage';
 import { QcQueuePage } from './pages/QcQueuePage';
 
 const PAGE_META = {
-  'qc-queue': {
-    title: 'Antrean QC',
-    device: 'Tablet 1280×800',
-    user: { name: 'Aulia Putri', role: 'QC' },
-  },
   'order-success': {
     title: 'Pesanan Berhasil',
-    device: 'Tablet 1280×800',
     user: { name: 'Sinta Maharani', role: 'Kasir' },
+  },
+  'qc-queue': {
+    title: 'Antrean QC',
+    user: { name: 'Aulia Putri', role: 'QC' },
   },
   'manage-services': {
     title: 'Kelola Layanan',
-    device: 'Desktop 1440×900',
     user: { name: 'Hendra Wijaya', role: 'Admin' },
   },
   'activity-log': {
     title: 'Log Aktivitas',
-    device: 'Desktop 1440×900',
     user: { name: 'Hendra Wijaya', role: 'Admin' },
   },
 };
 
 export function App() {
-  const [activePage, setActivePage] = useState('qc-queue');
+  const [activePage, setActivePage] = useState('order-success');
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -39,7 +35,7 @@ export function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const currentMeta = PAGE_META[activePage] ?? PAGE_META['qc-queue'];
+  const currentMeta = PAGE_META[activePage] ?? PAGE_META['order-success'];
 
   return (
     <div className="app-shell">
@@ -47,10 +43,7 @@ export function App() {
 
       <div className="main-area">
         <header className="topbar">
-          <div className="topbar-title-group">
-            <h1 className="topbar-title">{currentMeta.title}</h1>
-            <span className="device-pill">{currentMeta.device}</span>
-          </div>
+          <h1 className="topbar-title">{currentMeta.title}</h1>
 
           <ProfileMenu
             user={currentMeta.user}
@@ -61,8 +54,8 @@ export function App() {
         </header>
 
         <main className="page-content">
-          {activePage === 'qc-queue' && <QcQueuePage onNotify={setToast} />}
           {activePage === 'order-success' && <OrderSuccessPage onNotify={setToast} />}
+          {activePage === 'qc-queue' && <QcQueuePage onNotify={setToast} />}
           {activePage === 'manage-services' && <ManageServicesPage onNotify={setToast} />}
           {activePage === 'activity-log' && <ActivityLogPage />}
         </main>

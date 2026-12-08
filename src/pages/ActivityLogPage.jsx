@@ -16,7 +16,7 @@ const ACTION_BADGE_MAP = {
   logout: 'badge-diserahkan',
   tambah_data: 'badge-selesai',
   ubah_data: 'badge-cuci',
-  hapus_data: 'badge-revisi',
+  hapus_data: 'badge-danger',
 };
 
 const PAGE_SIZE = 5;
@@ -62,14 +62,15 @@ export function ActivityLogPage() {
   }
 
   return (
-    <section className="card">
-      <div className="card-header">
+    <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      <div className="page-header-block">
         <div>
-          <h2 className="card-title">Log Aktivitas Pengguna</h2>
-          <p className="card-subtitle">
-            Pantau riwayat login, logout, serta penambahan, perubahan, dan penghapusan data.
+          <h2 className="page-heading">Log Aktivitas</h2>
+          <p className="page-subheading">
+            Riwayat login, logout, dan perubahan data oleh seluruh pengguna sistem
           </p>
         </div>
+
         <button
           type="button"
           className={`btn btn-sm ${simulateEmpty ? 'btn-secondary' : 'btn-outline'}`}
@@ -78,11 +79,18 @@ export function ActivityLogPage() {
             setCurrentPage(1);
           }}
         >
-          {simulateEmpty ? 'Tampilkan Data' : 'Simulasikan Data Kosong'}
+          {simulateEmpty ? 'Tampilkan Data' : 'Simulasikan Kosong'}
         </button>
       </div>
 
-      <div className="card-bone" style={{ marginBottom: '18px' }}>
+      <div
+        style={{
+          backgroundColor: 'var(--color-bone-soft)',
+          borderRadius: 'var(--radius-md)',
+          padding: '14px 16px',
+          border: '1px solid rgba(22, 38, 96, 0.06)',
+        }}
+      >
         <div className="filter-bar">
           <div className="form-group">
             <label className="form-label" htmlFor="filter-user">
@@ -170,7 +178,7 @@ export function ActivityLogPage() {
             <InboxIcon />
           </div>
           <h3>Data log aktivitas kosong</h3>
-          <p className="card-subtitle">
+          <p className="page-subheading">
             Belum ada catatan aktivitas yang sesuai dengan filter yang dipilih.
           </p>
           <button type="button" className="btn btn-secondary btn-sm" onClick={resetFilters}>
@@ -208,7 +216,7 @@ export function ActivityLogPage() {
                       <code>{row.tabel_terkait}</code>
                     </td>
                     <td>
-                      <strong>{row.id_data}</strong>
+                      <strong style={{ color: 'var(--color-royal-blue)' }}>{row.id_data}</strong>
                     </td>
                   </tr>
                 ))}
@@ -217,7 +225,7 @@ export function ActivityLogPage() {
           </div>
 
           <div className="pagination">
-            <span className="card-subtitle">
+            <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               Menampilkan {(safePage - 1) * PAGE_SIZE + 1}–
               {Math.min(safePage * PAGE_SIZE, filteredLogs.length)} dari {filteredLogs.length} aktivitas
             </span>

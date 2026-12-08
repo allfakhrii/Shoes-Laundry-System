@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
-import { ClipboardCheckIcon, InboxIcon } from '../components/Icons';
-import { StatusBadge } from '../components/StatusBadge';
+import { ClockIcon, InboxIcon, RefreshIcon, SearchIcon } from '../components/Icons';
 import { INITIAL_QC_QUEUE } from '../data/mockData';
 
 export function QcQueuePage({ onNotify }) {
   const [search, setSearch] = useState('');
-  const [filterMode, setFilterMode] = useState('semua'); // 'semua' | 'ulang'
+  const [filterMode, setFilterMode] = useState('semua'); // 'semua' | 'baru' | 'ulang'
   const [simulateEmpty, setSimulateEmpty] = useState(false);
 
   const filteredQueue = useMemo(() => {
@@ -13,6 +12,7 @@ export function QcQueuePage({ onNotify }) {
     const q = search.trim().toLowerCase();
     return INITIAL_QC_QUEUE.filter((item) => {
       if (filterMode === 'ulang' && !item.pemeriksaan_ulang) return false;
+      if (filterMode === 'baru' && item.pemeriksaan_ulang) return false;
       if (!q) return true;
       return (
         item.id_pesanan.toLowerCase().includes(q) ||
@@ -22,16 +22,17 @@ export function QcQueuePage({ onNotify }) {
     });
   }, [simulateEmpty, search, filterMode]);
 
-  const ulangCount = INITIAL_QC_QUEUE.filter((item) => item.pemeriksaan_ulang).length;
+  const waitingCount = simulateEmpty ? 0 : INITIAL_QC_QUEUE.length;
+  const ulangCount = simulateEmpty
+    ? 0
+    : INITIAL_QC_QUEUE.filter((item) => item.pemeriksaan_ulang).length;
 
   return (
-    <section className="card">
-      <div className="card-header">
+    <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      <div className="page-header-block">
         <div>
-          <h2 className="card-title">Antrean Inspeksi QC</h2>
-          <p className="card-subtitle">
-            Daftar pesanan berstatus <code>inspeksi_qc</code> yang menunggu pemeriksaan kualitas.
-          </p>
+          <h2 className="page-heading">Antrean QC</h2>
+          <p className="page-subheading">Pesanan yang menunggu pemeriksaan kualitas</p>
         </div>
 
         <button
@@ -39,45 +40,57 @@ export function QcQueuePage({ onNotify }) {
           className={`btn btn-sm ${simulateEmpty ? 'btn-secondary' : 'btn-outline'}`}
           onClick={() => setSimulateEmpty((prev) => !prev)}
         >
-          {simulateEmpty ? 'Tampilkan Antrean' : 'Simulasikan Antrean Kosong'}
+          {simulateEmpty ? 'Tampilkan Antrean' : 'Simulasikan Kosong'}
         </button>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '12px',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '18px',
-        }}
-      >
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className={`chip ${filterMode === 'semua' ? 'is-active' : ''}`}
-            onClick={() => setFilterMode('semua')}
-          >
-            Semua ({INITIAL_QC_QUEUE.length})
-          </button>
-          <button
-            type="button"
-            className={`chip ${filterMode === 'ulang' ? 'is-active' : ''}`}
-            onClick={() => setFilterMode('ulang')}
-          >
-            Pemeriksaan Ulang ({ulangCount})
-          </button>
+      <div className="kpi-grid-2">
+        <div className="kpi-card is-powder">
+          <div className="kpi-icon-circle">
+            <ClockIcon />
+          </div>
+          <div>
+            <div className="kpi-label">Menunggu QC</div>
+            <div className="kpi-value">{String(waitingCount).padStart(2, '0')}</div>
+          </div>
         </div>
 
-        <div style={{ width: '280px', maxWidth: '100%' }}>
+        <div className="kpi-card is-bone">
+          <div className="kpi-icon-circle">
+            <RefreshIcon />
+          </div>
+          <div>
+            <div className="kpi-label">Pemeriksaan Ulang</div>
+            <div className="kpi-value">{String(ulangCount).padStart(2, '0')}</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="toolbar-row">
+        <div className="input-with-icon" style={{ flex: 1, minWidth: '240px' }}>
+          <span className="input-icon-left">
+            <SearchIcon />
+          </span>
           <input
             type="search"
-            className="input"
-            placeholder="Cari ID pesanan, merek, pelanggan..."
+            className="input has-left-icon"
+            placeholder="Cari ID Pesanan, Pelanggan, Sepatu..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+        </div>
+
+        <div style={{ width: '200px' }}>
+          <select
+            className="select"
+            aria-label="Filter Status"
+            value={filterMode}
+            onChange={(e) => setFilterMode(e.target.value)}
+          >
+            <option value="semua">Filter Status: Semua</option>
+            <option value="baru">Menunggu QC</option>
+            <option value="ulang">Pemeriksaan Ulang</option>
+          </select>
         </div>
       </div>
 
@@ -87,7 +100,7 @@ export function QcQueuePage({ onNotify }) {
             <InboxIcon />
           </div>
           <h3>Antrean QC kosong</h3>
-          <p className="card-subtitle">
+          <p className="page-subheading">
             Belum ada pesanan berstatus <code>inspeksi_qc</code> yang perlu diperiksa saat ini.
           </p>
           {(simulateEmpty || search || filterMode !== 'semua') && (
@@ -105,86 +118,51 @@ export function QcQueuePage({ onNotify }) {
           )}
         </div>
       ) : (
-        <div className="grid-2">
-          {filteredQueue.map((item) => (
-            <article
-              key={item.id_pesanan}
-              style={{
-                border: '1px solid var(--color-border)',
-                borderRadius: 'var(--radius-md)',
-                padding: '16px',
-                backgroundColor: '#ffffff',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '12px',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-                <div>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-muted)' }}>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>ID Pesanan</th>
+                <th>Pelanggan</th>
+                <th>Sepatu</th>
+                <th>Layanan</th>
+                <th>Estimasi</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredQueue.map((item) => (
+                <tr key={item.id_pesanan}>
+                  <td style={{ fontWeight: 700, color: 'var(--color-royal-blue)', whiteSpace: 'nowrap' }}>
                     {item.id_pesanan}
-                  </div>
-                  <h3 style={{ fontSize: '16px', marginTop: '2px' }}>{item.merek}</h3>
-                  <div style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                    Pelanggan: {item.pelanggan}
-                  </div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
-                  <StatusBadge status={item.status} />
-                  {item.pemeriksaan_ulang && (
-                    <span className="badge badge-revisi">Pemeriksaan ulang</span>
-                  )}
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-                {item.layanan.map((srv) => (
-                  <span key={srv} className="badge badge-bone">
-                    {srv}
-                  </span>
-                ))}
-              </div>
-
-              {item.pemeriksaan_ulang && item.catatan_revisi_sebelumnya && (
-                <div
-                  style={{
-                    backgroundColor: 'var(--color-danger-bg)',
-                    color: 'var(--color-danger-text)',
-                    padding: '8px 12px',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: '12px',
-                  }}
-                >
-                  <strong>Catatan revisi sebelumnya:</strong> {item.catatan_revisi_sebelumnya}
-                </div>
-              )}
-
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingTop: '10px',
-                  borderTop: '1px solid var(--color-border)',
-                  marginTop: 'auto',
-                }}
-              >
-                <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                  Estimasi selesai: <strong>{item.estimasi_selesai}</strong>
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm"
-                  onClick={() =>
-                    onNotify(`Membuka layar Perbandingan Before-After untuk ${item.id_pesanan}`)
-                  }
-                >
-                  <ClipboardCheckIcon size={16} />
-                  Periksa
-                </button>
-              </div>
-            </article>
-          ))}
+                  </td>
+                  <td>{item.pelanggan}</td>
+                  <td style={{ fontWeight: 500 }}>{item.merek}</td>
+                  <td>{item.layanan.join(', ')}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{item.estimasi_selesai}</td>
+                  <td>
+                    {item.pemeriksaan_ulang ? (
+                      <span className="badge badge-revisi">Pemeriksaan ulang</span>
+                    ) : (
+                      <span className="badge badge-qc">Menunggu QC</span>
+                    )}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() =>
+                        onNotify(`Membuka pemeriksaan Before-After untuk ${item.id_pesanan}`)
+                      }
+                    >
+                      Periksa
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </section>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDownIcon, LogoutIcon } from './Icons';
+import { ChevronDownIcon, LogoutIcon, UserIcon } from './Icons';
 
 export function ProfileMenu({ user, onConfirmLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -33,27 +33,39 @@ export function ProfileMenu({ user, onConfirmLogout }) {
           aria-expanded={menuOpen}
         >
           <span className="profile-avatar">{initials}</span>
-          <span>{user.name}</span>
-          <span className="profile-role-badge">{user.role}</span>
+          <span>{user.role}</span>
           <ChevronDownIcon />
         </button>
 
         {menuOpen && (
           <div className="profile-dropdown">
-            <div className="profile-dropdown-info">
-              <div className="profile-dropdown-name">{user.name}</div>
-              <div className="profile-dropdown-role">Peran: {user.role}</div>
+            <div className="profile-dropdown-header">
+              <span className="profile-avatar">{initials}</span>
+              <div>
+                <div className="profile-dropdown-name">{user.name}</div>
+                <div className="profile-dropdown-role">{user.role}</div>
+              </div>
             </div>
+
             <button
               type="button"
-              className="btn btn-danger-ghost btn-sm"
+              className="profile-menu-item"
+              onClick={() => setMenuOpen(false)}
+            >
+              <UserIcon />
+              <span>Profil Saya</span>
+            </button>
+
+            <button
+              type="button"
+              className="profile-menu-item is-danger"
               onClick={() => {
                 setMenuOpen(false);
                 setConfirmOpen(true);
               }}
             >
               <LogoutIcon />
-              Keluar
+              <span>Keluar</span>
             </button>
           </div>
         )}
@@ -62,14 +74,14 @@ export function ProfileMenu({ user, onConfirmLogout }) {
       {confirmOpen && (
         <div className="modal-backdrop" role="dialog" aria-modal="true">
           <div className="modal-card">
-            <div>
-              <h3 style={{ fontSize: '18px' }}>Yakin ingin keluar?</h3>
-              <p className="card-subtitle" style={{ marginTop: '6px' }}>
-                Sesi akun <strong>{user.name}</strong> ({user.role}) akan
-                diakhiri dan dicatat ke log aktivitas.
+            <div className="logout-modal-body">
+              <div className="logout-alert-circle">!</div>
+              <h3 style={{ fontSize: '19px', marginTop: '4px' }}>Yakin ingin keluar?</h3>
+              <p className="card-subtitle" style={{ fontSize: '13.5px', color: 'var(--color-text-muted)' }}>
+                Anda akan keluar dari akun Laundry Sepatu ({user.name} · {user.role}).
               </p>
             </div>
-            <div className="modal-actions">
+            <div className="modal-actions is-centered">
               <button
                 type="button"
                 className="btn btn-outline"
@@ -79,7 +91,7 @@ export function ProfileMenu({ user, onConfirmLogout }) {
               </button>
               <button
                 type="button"
-                className="btn btn-danger"
+                className="btn btn-primary"
                 onClick={() => {
                   setConfirmOpen(false);
                   onConfirmLogout();

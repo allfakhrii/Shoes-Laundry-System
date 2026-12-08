@@ -7,10 +7,10 @@ import {
 } from './Icons';
 
 const NAV_ITEMS = [
-  { id: 'qc-queue', label: 'Antrean QC', role: 'QC', icon: ClipboardCheckIcon },
-  { id: 'order-success', label: 'Pesanan Berhasil', role: 'Kasir', icon: CheckCircleIcon },
-  { id: 'manage-services', label: 'Kelola Layanan', role: 'Admin', icon: LayersIcon },
-  { id: 'activity-log', label: 'Log Aktivitas', role: 'Admin', icon: ActivityIcon },
+  { id: 'order-success', label: 'Pesanan Berhasil', icon: CheckCircleIcon },
+  { id: 'qc-queue', label: 'Antrean QC', icon: ClipboardCheckIcon },
+  { id: 'manage-services', label: 'Kelola Layanan', icon: LayersIcon },
+  { id: 'activity-log', label: 'Log Aktivitas', icon: ActivityIcon },
 ];
 
 export function Sidebar({ activePage, onSelectPage }) {
@@ -18,37 +18,28 @@ export function Sidebar({ activePage, onSelectPage }) {
     <aside className="sidebar">
       <div className="sidebar-brand">
         <div className="sidebar-brand-icon">
-          <ShoeIcon size={22} />
+          <ShoeIcon size={34} />
         </div>
-        <div>
-          <div className="sidebar-brand-title">Laundry Sepatu</div>
-          <div className="sidebar-brand-sub">Sistem Operasional</div>
-        </div>
+        <div className="sidebar-brand-title">Laundry Sepatu</div>
       </div>
 
-      <div>
-        <div className="sidebar-section-label">Menu</div>
-        <nav className="sidebar-nav">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activePage === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`sidebar-link ${active ? 'is-active' : ''}`}
-                onClick={() => onSelectPage(item.id)}
-              >
-                <span className="sidebar-link-main">
-                  <Icon />
-                  <span>{item.label}</span>
-                </span>
-                <span className="sidebar-role-tag">{item.role}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </div>
+      <nav className="sidebar-nav">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activePage === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`sidebar-link ${active ? 'is-active' : ''}`}
+              onClick={() => onSelectPage(item.id)}
+            >
+              <Icon />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </aside>
   );
 }

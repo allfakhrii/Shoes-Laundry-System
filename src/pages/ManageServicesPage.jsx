@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { CloseIcon, EditIcon, SaveIcon, SearchIcon } from '../components/Icons';
 import { INITIAL_SERVICES, formatRupiah } from '../data/mockData';
 
 const EMPTY_FORM = {
@@ -9,9 +10,24 @@ const EMPTY_FORM = {
 
 export function ManageServicesPage({ onNotify }) {
   const [services, setServices] = useState(INITIAL_SERVICES);
+  const [search, setSearch] = useState('');
+  const [panelOpen, setPanelOpen] = useState(true);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
+
+  const filteredServices = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return services;
+    return services.filter((srv) => srv.name.toLowerCase().includes(q));
+  }, [services, search]);
+
+  function openCreateForm() {
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setErrors({});
+    setPanelOpen(true);
+  }
 
   function startEdit(service) {
     setEditingId(service.id);
@@ -21,12 +37,7 @@ export function ManageServicesPage({ onNotify }) {
       durationDays: String(service.durationDays),
     });
     setErrors({});
-  }
-
-  function resetForm() {
-    setEditingId(null);
-    setForm(EMPTY_FORM);
-    setErrors({});
+    setPanelOpen(true);
   }
 
   function validateForm() {
@@ -85,22 +96,40 @@ export function ManageServicesPage({ onNotify }) {
       onNotify(`Layanan "${payload.name}" berhasil ditambahkan.`);
     }
 
-    resetForm();
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setErrors({});
   }
 
   return (
-    <div className="grid-2" style={{ alignItems: 'start' }}>
-      <section className="card">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Daftar Layanan</h2>
-            <p className="card-subtitle">
-              Kelola daftar layanan, tarif standar, dan estimasi durasi pengerjaan.
-            </p>
-          </div>
-          <span className="badge badge-antrean">{services.length} Layanan</span>
+    <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      <div className="page-header-block">
+        <div>
+          <h2 className="page-heading">Kelola Layanan</h2>
+          <p className="page-subheading">Atur layanan, harga, dan estimasi pengerjaan</p>
         </div>
+      </div>
 
+      <div className="toolbar-row">
+        <button type="button" className="btn btn-primary" onClick={openCreateForm}>
+          + Tambah Layanan
+        </button>
+
+        <div className="input-with-icon" style={{ width: '260px', maxWidth: '100%' }}>
+          <span className="input-icon-left">
+            <SearchIcon />
+          </span>
+          <input
+            type="search"
+            className="input has-left-icon"
+            placeholder="Cari layanan..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className={`services-layout ${panelOpen ? '' : 'is-single'}`}>
         <div className="table-wrap">
           <table className="table">
             <thead>
@@ -108,110 +137,128 @@ export function ManageServicesPage({ onNotify }) {
                 <th>Nama Layanan</th>
                 <th>Harga</th>
                 <th>Estimasi Durasi</th>
-                <th style={{ textAlign: 'right' }}>Aksi</th>
+                <th>Status</th>
+                <th>Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {services.map((srv) => (
-                <tr key={srv.id}>
-                  <td style={{ fontWeight: 600 }}>{srv.name}</td>
-                  <td>{formatRupiah(srv.price)}</td>
-                  <td>{srv.durationDays} hari</td>
-                  <td style={{ textAlign: 'right' }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => startEdit(srv)}
-                    >
-                      Ubah
-                    </button>
+              {filteredServices.length === 0 ? (
+                <tr>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: '28px', color: 'var(--color-text-muted)' }}>
+                    Layanan tidak ditemukan.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                filteredServices.map((srv) => (
+                  <tr key={srv.id}>
+                    <td style={{ fontWeight: 600 }}>{srv.name}</td>
+                    <td>{formatRupiah(srv.price)}</td>
+                    <td>{srv.durationDays} hari</td>
+                    <td>
+                      <span className="badge badge-antrean">Aktif</span>
+                    </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => startEdit(srv)}
+                      >
+                        <EditIcon />
+                        Edit
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
 
-        <div className="card-bone" style={{ marginTop: '16px', fontSize: '12px' }}>
-          <strong>Catatan aturan sistem:</strong> Perubahan harga layanan tidak ikut mengubah
-          harga pada rincian pesanan lama yang sudah dibuat saat transaksi.
-        </div>
-      </section>
-
-      <section className="card">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">
-              {editingId ? 'Ubah Layanan' : 'Tambah Layanan Baru'}
-            </h2>
-            <p className="card-subtitle">
-              Nama layanan harus unik, harga tidak boleh negatif, dan durasi lebih dari 0 hari.
-            </p>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div className="form-group">
-            <label className="form-label" htmlFor="service-name">
-              Nama Layanan
-            </label>
-            <input
-              id="service-name"
-              type="text"
-              className={`input ${errors.name ? 'has-error' : ''}`}
-              placeholder="Contoh: Suede Care"
-              value={form.name}
-              onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-            />
-            {errors.name && <span className="error-text">{errors.name}</span>}
-          </div>
-
-          <div className="form-group">
-            <label className="form-label" htmlFor="service-price">
-              Harga (Rp)
-            </label>
-            <input
-              id="service-price"
-              type="number"
-              className={`input ${errors.price ? 'has-error' : ''}`}
-              placeholder="Contoh: 50000"
-              value={form.price}
-              onChange={(e) => setForm((prev) => ({ ...prev, price: e.target.value }))}
-            />
-            {errors.price && <span className="error-text">{errors.price}</span>}
-          </div>
-
-          <div className="form-group">
-            <label className="form-label" htmlFor="service-duration">
-              Estimasi Durasi (hari)
-            </label>
-            <input
-              id="service-duration"
-              type="number"
-              className={`input ${errors.durationDays ? 'has-error' : ''}`}
-              placeholder="Contoh: 2"
-              value={form.durationDays}
-              onChange={(e) =>
-                setForm((prev) => ({ ...prev, durationDays: e.target.value }))
-              }
-            />
-            {errors.durationDays && (
-              <span className="error-text">{errors.durationDays}</span>
-            )}
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-            {editingId && (
-              <button type="button" className="btn btn-outline" onClick={resetForm}>
-                Batal Ubah
+        {panelOpen && (
+          <div
+            className="card-subtle"
+            style={{ boxShadow: 'var(--shadow-float)', position: 'relative' }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: 700 }}>
+                {editingId ? 'Ubah Layanan' : 'Tambah Layanan'}
+              </h3>
+              <button
+                type="button"
+                aria-label="Tutup panel"
+                onClick={() => setPanelOpen(false)}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'var(--color-text-muted)',
+                  cursor: 'pointer',
+                  padding: '4px',
+                  display: 'grid',
+                  placeItems: 'center',
+                }}
+              >
+                <CloseIcon />
               </button>
-            )}
-            <button type="submit" className="btn btn-primary">
-              {editingId ? 'Simpan Perubahan' : 'Tambah Layanan'}
-            </button>
+            </div>
+
+            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="service-name">
+                  Nama Layanan
+                </label>
+                <input
+                  id="service-name"
+                  type="text"
+                  className={`input ${errors.name ? 'has-error' : ''}`}
+                  placeholder="Masukkan nama layanan"
+                  value={form.name}
+                  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                />
+                {errors.name && <span className="error-text">{errors.name}</span>}
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="service-price">
+                  Harga (Rp)
+                </label>
+                <input
+                  id="service-price"
+                  type="number"
+                  className={`input ${errors.price ? 'has-error' : ''}`}
+                  placeholder="Contoh: 75000"
+                  value={form.price}
+                  onChange={(e) => setForm((prev) => ({ ...prev, price: e.target.value }))}
+                />
+                {errors.price && <span className="error-text">{errors.price}</span>}
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="service-duration">
+                  Estimasi Durasi (hari)
+                </label>
+                <input
+                  id="service-duration"
+                  type="number"
+                  className={`input ${errors.durationDays ? 'has-error' : ''}`}
+                  placeholder="Contoh: 3"
+                  value={form.durationDays}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, durationDays: e.target.value }))
+                  }
+                />
+                {errors.durationDays && (
+                  <span className="error-text">{errors.durationDays}</span>
+                )}
+              </div>
+
+              <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '4px' }}>
+                <SaveIcon />
+                {editingId ? 'Simpan Perubahan' : 'Simpan Layanan'}
+              </button>
+            </form>
           </div>
-        </form>
-      </section>
-    </div>
+        )}
+      </div>
+    </section>
   );
 }
