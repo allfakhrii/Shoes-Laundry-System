@@ -33,7 +33,7 @@
   width: 56px;
   height: 56px;
   border-radius: 14px;
-  background: var(--color-royal-blue);
+  background: var(--color-btn-primary);
   color: #ffffff;
   display: grid;
   place-items: center;

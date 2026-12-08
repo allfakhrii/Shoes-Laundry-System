@@ -105,7 +105,7 @@ select {
 
 .sidebar {
   width: var(--sidebar-width);
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-sidebar-bg);
   color: var(--color-text-on-dark);
   padding: 24px 14px;
   display: flex;
@@ -225,7 +225,7 @@ select {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-btn-primary);
   color: #ffffff;
   display: grid;
   place-items: center;
@@ -357,7 +357,7 @@ select {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-btn-primary);
   color: #ffffff;
   display: grid;
   place-items: center;
@@ -543,12 +543,12 @@ select {
 }
 
 .btn-primary {
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-btn-primary);
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: var(--color-royal-blue-hover);
+  background-color: var(--color-btn-primary-hover);
 }
 
 .btn-secondary {
@@ -812,7 +812,7 @@ select {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-btn-primary);
   color: #ffffff;
   font-family: var(--font-heading);
   font-size: 22px;
@@ -839,7 +839,7 @@ select {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-sidebar-bg);
   color: #ffffff;
   padding: 12px 18px;
   border-radius: var(--radius-md);
@@ -901,13 +901,13 @@ select {
 }
 
 .kpi-card.is-success {
-  background-color: #ecfdf5;
-  border-color: rgba(22, 101, 52, 0.12);
+  background-color: var(--color-success-surface);
+  border-color: var(--color-success-border);
 }
 
 .kpi-card.is-danger {
-  background-color: #fef2f2;
-  border-color: rgba(185, 28, 28, 0.14);
+  background-color: var(--color-danger-surface);
+  border-color: var(--color-danger-border);
 }
 
 .kpi-subtext {
@@ -1028,7 +1028,7 @@ select {
 }
 
 .timeline-item.is-latest .timeline-dot {
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-btn-primary);
   box-shadow: 0 0 0 4px var(--color-powder-blue);
 }
 
@@ -1139,13 +1139,13 @@ select {
 }
 
 .checklist-card.is-passed {
-  background-color: #ecfdf5;
-  border-color: #86efac;
+  background-color: var(--color-success-surface);
+  border-color: var(--color-success-border);
 }
 
 .checklist-card.is-pending {
-  background-color: #fffbeb;
-  border-color: #fcd34d;
+  background-color: var(--color-warning-surface);
+  border-color: var(--color-warning-border);
 }
 
 .checklist-icon {
@@ -1179,7 +1179,7 @@ select {
 .progress-fill {
   height: 100%;
   border-radius: var(--radius-pill);
-  background-color: var(--color-royal-blue);
+  background-color: var(--color-btn-primary);
   transition: width 0.25s ease;
 }
 
@@ -1243,13 +1243,13 @@ select {
 .bar-rect {
   width: 100%;
   border-radius: 8px 8px 4px 4px;
-  background: linear-gradient(180deg, var(--color-royal-blue) 0%, #2d4696 100%);
+  background: linear-gradient(180deg, var(--color-btn-primary) 0%, #3b82f6 100%);
   transition: height 0.3s ease, opacity 0.15s ease;
   min-height: 8px;
 }
 
 .bar-rect.is-highlight {
-  background: linear-gradient(180deg, #1d4ed8 0%, var(--color-royal-blue) 100%);
+  background: linear-gradient(180deg, #60a5fa 0%, var(--color-btn-primary) 100%);
 }
 
 .bar-label {
@@ -1293,8 +1293,8 @@ select {
 }
 
 .chip-btn.is-active {
-  background-color: var(--color-royal-blue);
-  border-color: var(--color-royal-blue);
+  background-color: var(--color-btn-primary);
+  border-color: var(--color-btn-primary);
   color: #ffffff;
 }
 
@@ -1321,6 +1321,8 @@ select {
    Dark Mode Theme Tokens & Overrides
    ============================================================ */
 [data-theme="dark"] {
+  --color-royal-blue: #93c5fd;
+  --color-royal-blue-hover: #bfdbfe;
   --color-sidebar-bg: #091029;
   --color-btn-primary: #2563eb;
   --color-btn-primary-hover: #1d4ed8;
@@ -1720,4 +1722,38 @@ select {
   .stepper-bar {
     grid-template-columns: 1fr;
   }
+}
+
+[data-theme="dark"] .kpi-icon-circle {
+  background-color: rgba(15, 23, 42, 0.55);
+  color: #dbeafe;
+}
+
+[data-theme="dark"] .chip-btn {
+  background-color: var(--color-surface-subtle);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+[data-theme="dark"] .chip-btn.is-active {
+  background-color: var(--color-btn-primary);
+  border-color: var(--color-btn-primary);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .table code,
+[data-theme="dark"] code {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .profile-trigger {
+  color: var(--color-text);
+}
+
+[data-theme="dark"] .btn-outline {
+  color: #dbeafe;
+}
+
+[data-theme="dark"] .toast {
+  border: 1px solid var(--color-border-strong);
 }
