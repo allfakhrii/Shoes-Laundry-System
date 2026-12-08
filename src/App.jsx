@@ -2,17 +2,11 @@ import { useEffect, useState } from 'react';
 import { ProfileMenu } from './components/ProfileMenu';
 import { Sidebar } from './components/Sidebar';
 import { ActivityLogPage } from './pages/ActivityLogPage';
-import { DesignSystemPage } from './pages/DesignSystemPage';
 import { ManageServicesPage } from './pages/ManageServicesPage';
 import { OrderSuccessPage } from './pages/OrderSuccessPage';
 import { QcQueuePage } from './pages/QcQueuePage';
 
 const PAGE_META = {
-  'design-system': {
-    title: 'Design System',
-    device: 'Tablet 1280×800 & Desktop 1440×900',
-    user: { name: 'Hendra Wijaya', role: 'Admin' },
-  },
   'qc-queue': {
     title: 'Antrean QC',
     device: 'Tablet 1280×800',
@@ -36,7 +30,7 @@ const PAGE_META = {
 };
 
 export function App() {
-  const [activePage, setActivePage] = useState('design-system');
+  const [activePage, setActivePage] = useState('qc-queue');
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -45,7 +39,7 @@ export function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const currentMeta = PAGE_META[activePage] ?? PAGE_META['design-system'];
+  const currentMeta = PAGE_META[activePage] ?? PAGE_META['qc-queue'];
 
   return (
     <div className="app-shell">
@@ -67,7 +61,6 @@ export function App() {
         </header>
 
         <main className="page-content">
-          {activePage === 'design-system' && <DesignSystemPage onNotify={setToast} />}
           {activePage === 'qc-queue' && <QcQueuePage onNotify={setToast} />}
           {activePage === 'order-success' && <OrderSuccessPage onNotify={setToast} />}
           {activePage === 'manage-services' && <ManageServicesPage onNotify={setToast} />}

@@ -3,12 +3,10 @@ import {
   CheckCircleIcon,
   ClipboardCheckIcon,
   LayersIcon,
-  PaletteIcon,
   ShoeIcon,
 } from './Icons';
 
 const NAV_ITEMS = [
-  { id: 'design-system', label: 'Design System', role: 'Tim', icon: PaletteIcon },
   { id: 'qc-queue', label: 'Antrean QC', role: 'QC', icon: ClipboardCheckIcon },
   { id: 'order-success', label: 'Pesanan Berhasil', role: 'Kasir', icon: CheckCircleIcon },
   { id: 'manage-services', label: 'Kelola Layanan', role: 'Admin', icon: LayersIcon },
@@ -29,7 +27,7 @@ export function Sidebar({ activePage, onSelectPage }) {
       </div>
 
       <div>
-        <div className="sidebar-section-label">Navigasi Halaman</div>
+        <div className="sidebar-section-label">Menu</div>
         <nav className="sidebar-nav">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -50,16 +48,6 @@ export function Sidebar({ activePage, onSelectPage }) {
             );
           })}
         </nav>
-      </div>
-
-      <div className="sidebar-footer">
-        <strong>Design Tokens</strong>
-        <br />
-        Royal Blue #162660
-        <br />
-        Powder Blue #D0E6FD
-        <br />
-        Bone #F1E4D1
       </div>
     </aside>
   );
