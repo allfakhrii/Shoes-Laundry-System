@@ -176,45 +176,29 @@ export const INITIAL_ACTIVITY_LOGS = [
 // Data Tambahan (Fitur F-11, F-19, F-20, F-23, F-26 - Fakhri)
 // ============================================================
 
-export function createShoePhotoDataUrl({ merek, tahap, sudut, accent = '#162660' }) {
-  const stageMeta = {
-    intake: { bg: '#f7efe2', tagBg: '#f1e4d1', tagText: '#92400e', label: 'INTAKE', spots: true },
-    progres: { bg: '#e6f1fe', tagBg: '#d0e6fd', tagText: '#162660', label: 'PROGRES', spots: false },
-    hasil_akhir: { bg: '#ecfdf5', tagBg: '#dcfce7', tagText: '#166534', label: 'HASIL AKHIR', spots: false },
-  };
-  const meta = stageMeta[tahap] ?? stageMeta.intake;
-  const safeMerek = String(merek).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const safeSudut = String(sudut).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+export function createShoePhotoDataUrl({ merek, tahap, sudut }) {
+  const brand = String(merek || '').toLowerCase();
+  const angle = String(sudut || '').toLowerCase();
 
-  const dirtMarks = meta.spots
-    ? `<circle cx="155" cy="128" r="10" fill="#c2a378" opacity="0.55" />
-       <circle cx="215" cy="136" r="14" fill="#b48a5a" opacity="0.45" />
-       <ellipse cx="185" cy="148" rx="46" ry="6" fill="#d4b483" opacity="0.6" />`
-    : tahap === 'hasil_akhir'
-      ? `<path d="M248 64l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#16a34a" opacity="0.7" />
-         <path d="M96 74l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#16a34a" opacity="0.55" />`
-      : `<circle cx="145" cy="108" r="7" fill="#ffffff" opacity="0.75" />
-         <circle cx="164" cy="96" r="5" fill="#ffffff" opacity="0.7" />
-         <circle cx="212" cy="112" r="8" fill="#ffffff" opacity="0.65" />`;
+  if (tahap === 'hasil_akhir') {
+    if (brand.includes('samba')) return '/images/shoes/retro-samba.jpg';
+    return '/images/shoes/after-clean.jpg';
+  }
 
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220" viewBox="0 0 360 220">
-    <rect width="360" height="220" rx="14" fill="${meta.bg}" />
-    <ellipse cx="180" cy="166" rx="108" ry="14" fill="#162660" opacity="0.08" />
-    <g transform="translate(68, 66)">
-      <path d="M18 76h184v14a10 10 0 0 1-10 10H28a10 10 0 0 1-10-10V76z" fill="#ffffff" stroke="${accent}" stroke-width="3.5"/>
-      <path d="M24 76V30l38-18 36 32h48a46 46 0 0 1 46 32H24z" fill="${accent}" opacity="0.88"/>
-      <path d="M62 12l24 22m-14-4 18 14m-24-4 18 14" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M24 68h168" stroke="#d0e6fd" stroke-width="4"/>
-    </g>
-    ${dirtMarks}
-    <rect x="14" y="14" width="102" height="24" rx="12" fill="${meta.tagBg}" />
-    <text x="65" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${meta.tagText}">${meta.label}</text>
-    <rect x="246" y="14" width="100" height="24" rx="12" fill="#ffffff" opacity="0.9" />
-    <text x="296" y="30" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#162660">${safeSudut}</text>
-    <text x="180" y="202" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#334155">${safeMerek}</text>
-  </svg>`;
+  if (tahap === 'progres') {
+    if (brand.includes('samba')) return '/images/shoes/retro-samba.jpg';
+    return '/images/shoes/intake-samping.jpg';
+  }
 
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  // Tahap intake (4 sudut nyata)
+  if (angle === 'belakang') return '/images/shoes/intake-belakang.jpg';
+  if (angle === 'samping') {
+    return brand.includes('samba') ? '/images/shoes/retro-samba.jpg' : '/images/shoes/intake-samping.jpg';
+  }
+  if (angle === 'atas') return '/images/shoes/intake-atas.jpg';
+
+  if (brand.includes('samba')) return '/images/shoes/retro-samba.jpg';
+  return '/images/shoes/intake-depan.jpg';
 }
 
 function makeIntakePhotos(merek, waktu, accent) {
