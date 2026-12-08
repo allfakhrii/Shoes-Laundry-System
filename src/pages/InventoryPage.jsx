@@ -2,10 +2,7 @@ import { useMemo, useState } from 'react';
 import { SearchIcon } from '../components/Icons';
 import { INITIAL_MATERIALS } from '../data/mockData';
 
-const DEFAULT_MIN_STOCK = 10;
-const getMinStock = (mat) => mat.stok_minimum ?? DEFAULT_MIN_STOCK;
-
-const isLowStock = (mat) => mat.stok <= getMinStock(mat);
+const isLowStock = (mat) => mat.stok <= mat.batas_minimum;
 
 export function InventoryPage({ materials = INITIAL_MATERIALS }) {
   const [search, setSearch] = useState('');
@@ -67,8 +64,7 @@ export function InventoryPage({ materials = INITIAL_MATERIALS }) {
               <th>Status</th>
             </tr>
           </thead>
-
-                    <tbody>
+          <tbody>
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={5} style={{ textAlign: 'center' }}>
@@ -83,7 +79,7 @@ export function InventoryPage({ materials = INITIAL_MATERIALS }) {
                     <td>{mat.nama}</td>
                     <td>{mat.stok}</td>
                     <td>{mat.satuan}</td>
-                    <td>{getMinStock(mat)}</td>
+                    <td>{mat.batas_minimum}</td>
                     <td>
                       <span className={`badge ${low ? 'badge-danger' : 'badge-success'}`}>
                         {low ? 'Stok Menipis' : 'Aman'}
