@@ -1,67 +1,41 @@
 import { useMemo, useState } from 'react';
-import { INITIAL_MATERIALS, INITIAL_SERVICES } from '../data/mockData';
-
-// Resep awal: bahan apa dan berapa banyak yang dipakai tiap layanan.
-// Angkanya contoh, sesuaikan dengan kebutuhan kelompok.
-const INITIAL_RECIPES = {
-  'SRV-01': [
-    { id_bahan: 'BHN-01', jumlah: 1 },
-    { id_bahan: 'BHN-02', jumlah: 1 },
-    { id_bahan: 'BHN-07', jumlah: 1 },
-  ],
-  'SRV-02': [
-    { id_bahan: 'BHN-01', jumlah: 1 },
-    { id_bahan: 'BHN-07', jumlah: 1 },
-  ],
-  'SRV-03': [
-    { id_bahan: 'BHN-04', jumlah: 1 },
-    { id_bahan: 'BHN-07', jumlah: 1 },
-  ],
-  'SRV-04': [
-    { id_bahan: 'BHN-03', jumlah: 1 },
-    { id_bahan: 'BHN-07', jumlah: 1 },
-  ],
-  'SRV-05': [{ id_bahan: 'BHN-05', jumlah: 1 }],
-};
+import { INITIAL_MATERIALS, INITIAL_RECIPES, INITIAL_SERVICES } from '../data/mockData';
 
 const EMPTY_FORM = { nama: '', stok: '', satuan: '', batas_minimum: '' };
 
 const isWholeNumber = (value) =>
   value !== '' && Number.isInteger(Number(value)) && Number(value) >= 0;
 
-const nextMaterialId = (materials) => {
-  const max = materials.reduce((acc, m) => {
-    const n = parseInt(m.id.replace('BHN-', ''), 10);
-    return Number.isNaN(n) ? acc : Math.max(acc, n);
-  }, 0);
-  return `BHN-${String(max + 1).padStart(2, '0')}`;
-};
-
-const errorStyle = { color: '#b91c1c', fontSize: '12px', marginTop: '4px' };
-const labelStyle = { display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', fontWeight: 600 };
-
-export function ManageIngredientsPage() {
+export function ManageIngredientsPage({
+  materials = INITIAL_MATERIALS,
+  services = INITIAL_SERVICES,
+  recipes = INITIAL_RECIPES,
+  onAddMaterial,
+  onUpdateMaterial,
+  onUpdateRecipe,
+  onNotify,
+}) {
   const [tab, setTab] = useState('bahan');
-  const [materials, setMaterials] = useState(INITIAL_MATERIALS);
-  const [recipes, setRecipes] = useState(INITIAL_RECIPES);
+  const [localMaterials, setLocalMaterials] = useState(materials);
+  const [localRecipes, setLocalRecipes] = useState(recipes);
 
-  // --- state modal tambah/ubah bahan ---
+  const activeMaterials = onAddMaterial ? materials : localMaterials;
+  const activeRecipes = onUpdateRecipe ? recipes : localRecipes;
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState({});
 
-  // --- state tab resep ---
-  const [serviceId, setServiceId] = useState(INITIAL_SERVICES[0].id);
+  const [serviceId, setServiceId] = useState(services[0]?.id ?? '');
   const [newBahanId, setNewBahanId] = useState('');
   const [newJumlah, setNewJumlah] = useState(1);
 
   const materialsById = useMemo(
-    () => Object.fromEntries(materials.map((m) => [m.id, m])),
-    [materials],
+    () => Object.fromEntries(activeMaterials.map((m) => [m.id, m])),
+    [activeMaterials]
   );
 
-  // ---------- Bahan ----------
   const openAdd = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
@@ -92,9 +66,11 @@ export function ManageIngredientsPage() {
     if (!nama) {
       result.nama = 'Nama bahan wajib diisi.';
     } else if (
-      materials.some((m) => m.id !== editingId && m.nama.toLowerCase() === nama.toLowerCase())
+      activeMaterials.some(
+        (m) => m.id !== editingId && m.nama.toLowerCase() === nama.toLowerCase()
+      )
     ) {
-      result.nama = 'Nama bahan sudah ada.';
+      result.nama = 'Nama bahan sudah ada';
     }
     if (!form.satuan.trim()) result.satuan = 'Satuan wajib diisi.';
     if (!isWholeNumber(form.stok)) result.stok = 'Stok harus bilangan bulat 0 atau lebih.';
@@ -118,32 +94,57 @@ export function ManageIngredientsPage() {
     };
 
     if (editingId) {
-      setMaterials((prev) => prev.map((m) => (m.id === editingId ? { ...m, ...data } : m)));
+      if (onUpdateMaterial) {
+        onUpdateMaterial(editingId, data);
+      } else {
+        setLocalMaterials((prev) =>
+          prev.map((m) => (m.id === editingId ? { ...m, ...data } : m))
+        );
+      }
+      if (onNotify) onNotify(`Bahan "${data.nama}" berhasil diperbarui.`);
     } else {
-      setMaterials((prev) => [...prev, { id: nextMaterialId(prev), ...data }]);
+      if (onAddMaterial) {
+        onAddMaterial(data);
+      } else {
+        const nextId = `BHN-${String(activeMaterials.length + 1).padStart(2, '0')}`;
+        setLocalMaterials((prev) => [...prev, { id: nextId, ...data }]);
+      }
+      if (onNotify) onNotify(`Bahan "${data.nama}" berhasil ditambahkan.`);
     }
     closeModal();
   };
 
-  // ---------- Resep ----------
-  const recipe = recipes[serviceId] ?? [];
-  const availableMaterials = materials.filter((m) => !recipe.some((r) => r.id_bahan === m.id));
+  const currentServiceId = services.some((s) => s.id === serviceId)
+    ? serviceId
+    : services[0]?.id ?? '';
+  const recipe = activeRecipes[currentServiceId] ?? [];
+  const availableMaterials = activeMaterials.filter(
+    (m) => !recipe.some((r) => r.id_bahan === m.id)
+  );
 
-  const updateRecipe = (items) => setRecipes((prev) => ({ ...prev, [serviceId]: items }));
+  const saveRecipeItems = (items) => {
+    if (onUpdateRecipe) {
+      onUpdateRecipe(currentServiceId, items);
+    } else {
+      setLocalRecipes((prev) => ({ ...prev, [currentServiceId]: items }));
+    }
+  };
 
   const changeJumlah = (idBahan, value) => {
     const jumlah = Math.max(1, Math.floor(Number(value)) || 1);
-    updateRecipe(recipe.map((r) => (r.id_bahan === idBahan ? { ...r, jumlah } : r)));
+    saveRecipeItems(recipe.map((r) => (r.id_bahan === idBahan ? { ...r, jumlah } : r)));
   };
 
-  const removeFromRecipe = (idBahan) => updateRecipe(recipe.filter((r) => r.id_bahan !== idBahan));
+  const removeFromRecipe = (idBahan) =>
+    saveRecipeItems(recipe.filter((r) => r.id_bahan !== idBahan));
 
   const addToRecipe = () => {
     if (!newBahanId) return;
     const jumlah = Math.max(1, Math.floor(Number(newJumlah)) || 1);
-    updateRecipe([...recipe, { id_bahan: newBahanId, jumlah }]);
+    saveRecipeItems([...recipe, { id_bahan: newBahanId, jumlah }]);
     setNewBahanId('');
     setNewJumlah(1);
+    if (onNotify) onNotify('Bahan berhasil ditambahkan ke resep layanan.');
   };
 
   return (
@@ -174,7 +175,6 @@ export function ManageIngredientsPage() {
         </button>
       </div>
 
-      {/* ================= TAB BAHAN ================= */}
       {tab === 'bahan' && (
         <>
           <div className="toolbar-row">
@@ -196,15 +196,15 @@ export function ManageIngredientsPage() {
                 </tr>
               </thead>
               <tbody>
-                {materials.map((mat) => (
+                {activeMaterials.map((mat) => (
                   <tr key={mat.id}>
-                    <td>{mat.id}</td>
-                    <td>{mat.nama}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--color-royal-blue)' }}>{mat.id}</td>
+                    <td style={{ fontWeight: 600 }}>{mat.nama}</td>
                     <td>{mat.stok}</td>
                     <td>{mat.satuan}</td>
                     <td>{mat.batas_minimum}</td>
                     <td>
-                      <button type="button" className="btn btn-outline" onClick={() => openEdit(mat)}>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={() => openEdit(mat)}>
                         Ubah
                       </button>
                     </td>
@@ -216,19 +216,25 @@ export function ManageIngredientsPage() {
         </>
       )}
 
-      {/* ================= TAB RESEP ================= */}
       {tab === 'resep' && (
         <>
-          <label style={{ ...labelStyle, maxWidth: '320px' }}>
-            Pilih layanan
-            <select className="input" value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-              {INITIAL_SERVICES.map((s) => (
+          <div className="form-group" style={{ maxWidth: '320px' }}>
+            <label className="form-label" htmlFor="resep-service">
+              Pilih Layanan
+            </label>
+            <select
+              id="resep-service"
+              className="select"
+              value={currentServiceId}
+              onChange={(e) => setServiceId(e.target.value)}
+            >
+              {services.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
               ))}
             </select>
-          </label>
+          </div>
 
           <div className="table-wrap">
             <table className="table">
@@ -243,7 +249,7 @@ export function ManageIngredientsPage() {
               <tbody>
                 {recipe.length === 0 ? (
                   <tr>
-                    <td colSpan={4} style={{ textAlign: 'center' }}>
+                    <td colSpan={4} style={{ textAlign: 'center', padding: '24px', color: 'var(--color-text-muted)' }}>
                       Belum ada bahan di resep layanan ini.
                     </td>
                   </tr>
@@ -252,7 +258,7 @@ export function ManageIngredientsPage() {
                     const mat = materialsById[r.id_bahan];
                     return (
                       <tr key={r.id_bahan}>
-                        <td>{mat ? mat.nama : r.id_bahan}</td>
+                        <td style={{ fontWeight: 600 }}>{mat ? mat.nama : r.id_bahan}</td>
                         <td>
                           <input
                             type="number"
@@ -267,7 +273,7 @@ export function ManageIngredientsPage() {
                         <td>
                           <button
                             type="button"
-                            className="btn btn-outline"
+                            className="btn btn-outline btn-sm"
                             onClick={() => removeFromRecipe(r.id_bahan)}
                           >
                             Hapus
@@ -283,7 +289,7 @@ export function ManageIngredientsPage() {
 
           <div className="toolbar-row">
             <select
-              className="input"
+              className="select"
               style={{ width: '260px' }}
               value={newBahanId}
               onChange={(e) => setNewBahanId(e.target.value)}
@@ -310,61 +316,66 @@ export function ManageIngredientsPage() {
         </>
       )}
 
-      {/* ================= MODAL TAMBAH/UBAH BAHAN ================= */}
       {modalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(15, 23, 42, 0.45)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-          }}
-          onClick={closeModal}
-        >
+        <div className="modal-backdrop" role="dialog" aria-modal="true" onClick={closeModal}>
           <form
-            className="card"
-            style={{ width: '420px', maxWidth: '92vw', display: 'flex', flexDirection: 'column', gap: '14px' }}
+            className="modal-card"
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSubmit}
             noValidate
           >
-            <h3 className="page-heading" style={{ fontSize: '18px' }}>
+            <h3 style={{ fontSize: '18px' }}>
               {editingId ? 'Ubah Bahan' : 'Tambah Bahan'}
             </h3>
 
-            <label style={labelStyle}>
-              Nama bahan
-              <input className="input" value={form.nama} onChange={handleChange('nama')} />
-              {errors.nama && <span style={errorStyle}>{errors.nama}</span>}
-            </label>
-
-            <label style={labelStyle}>
-              Stok
-              <input type="number" className="input" value={form.stok} onChange={handleChange('stok')} />
-              {errors.stok && <span style={errorStyle}>{errors.stok}</span>}
-            </label>
-
-            <label style={labelStyle}>
-              Satuan
-              <input className="input" value={form.satuan} onChange={handleChange('satuan')} />
-              {errors.satuan && <span style={errorStyle}>{errors.satuan}</span>}
-            </label>
-
-            <label style={labelStyle}>
-              Batas minimum
+            <div className="form-group">
+              <label className="form-label" htmlFor="ing-nama">Nama bahan</label>
               <input
+                id="ing-nama"
+                className={`input ${errors.nama ? 'has-error' : ''}`}
+                value={form.nama}
+                onChange={handleChange('nama')}
+              />
+              {errors.nama && <span className="error-text">{errors.nama}</span>}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="ing-stok">Stok</label>
+              <input
+                id="ing-stok"
                 type="number"
-                className="input"
+                className={`input ${errors.stok ? 'has-error' : ''}`}
+                value={form.stok}
+                onChange={handleChange('stok')}
+              />
+              {errors.stok && <span className="error-text">{errors.stok}</span>}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="ing-satuan">Satuan</label>
+              <input
+                id="ing-satuan"
+                className={`input ${errors.satuan ? 'has-error' : ''}`}
+                value={form.satuan}
+                onChange={handleChange('satuan')}
+                placeholder="Contoh: botol, pcs, kaleng"
+              />
+              {errors.satuan && <span className="error-text">{errors.satuan}</span>}
+            </div>
+
+            <div className="form-group">
+              <label className="form-label" htmlFor="ing-min">Batas minimum</label>
+              <input
+                id="ing-min"
+                type="number"
+                className={`input ${errors.batas_minimum ? 'has-error' : ''}`}
                 value={form.batas_minimum}
                 onChange={handleChange('batas_minimum')}
               />
-              {errors.batas_minimum && <span style={errorStyle}>{errors.batas_minimum}</span>}
-            </label>
+              {errors.batas_minimum && <span className="error-text">{errors.batas_minimum}</span>}
+            </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+            <div className="modal-actions">
               <button type="button" className="btn btn-outline" onClick={closeModal}>
                 Batal
               </button>

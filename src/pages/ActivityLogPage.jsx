@@ -21,7 +21,7 @@ const ACTION_BADGE_MAP = {
 
 const PAGE_SIZE = 5;
 
-export function ActivityLogPage() {
+export function ActivityLogPage({ logs = INITIAL_ACTIVITY_LOGS }) {
   const [userFilter, setUserFilter] = useState('Semua');
   const [actionFilter, setActionFilter] = useState('Semua');
   const [startDate, setStartDate] = useState('');
@@ -30,20 +30,20 @@ export function ActivityLogPage() {
   const [simulateEmpty, setSimulateEmpty] = useState(false);
 
   const userOptions = useMemo(() => {
-    const names = Array.from(new Set(INITIAL_ACTIVITY_LOGS.map((item) => item.pengguna)));
+    const names = Array.from(new Set(logs.map((item) => item.pengguna)));
     return ['Semua', ...names];
-  }, []);
+  }, [logs]);
 
   const filteredLogs = useMemo(() => {
     if (simulateEmpty) return [];
-    return INITIAL_ACTIVITY_LOGS.filter((row) => {
+    return logs.filter((row) => {
       if (userFilter !== 'Semua' && row.pengguna !== userFilter) return false;
       if (actionFilter !== 'Semua' && row.aksi !== actionFilter) return false;
       if (startDate && row.tanggal < startDate) return false;
       if (endDate && row.tanggal > endDate) return false;
       return true;
     });
-  }, [simulateEmpty, userFilter, actionFilter, startDate, endDate]);
+  }, [logs, simulateEmpty, userFilter, actionFilter, startDate, endDate]);
 
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);

@@ -1,5 +1,6 @@
 import {
   ActivityIcon,
+  ArchiveIcon,
   BarChartIcon,
   CheckCircleIcon,
   ClipboardCheckIcon,
@@ -7,7 +8,10 @@ import {
   LayersIcon,
   PackageCheckIcon,
   PackagePlusIcon,
+  ReceiptIcon,
   ShoeIcon,
+  SlidersIcon,
+  UsersIcon,
 } from './Icons';
 
 const NAV_ITEMS = [
@@ -15,9 +19,13 @@ const NAV_ITEMS = [
   { id: 'order-success', label: 'Pesanan Berhasil', icon: CheckCircleIcon },
   { id: 'order-detail', label: 'Detail Pesanan', icon: FileTextIcon },
   { id: 'handover-payment', label: 'Serah Terima & Pelunasan', icon: PackageCheckIcon },
+  { id: 'daily-cash-recap', label: 'Rekap Kas Harian', icon: ReceiptIcon },
   { id: 'qc-queue', label: 'Antrean QC', icon: ClipboardCheckIcon },
+  { id: 'inventory', label: 'Inventaris', icon: ArchiveIcon },
   { id: 'stock-in-history', label: 'Stok Masuk & Riwayat', icon: PackagePlusIcon },
+  { id: 'manage-ingredients', label: 'Kelola Bahan Baku', icon: SlidersIcon },
   { id: 'manage-services', label: 'Kelola Layanan', icon: LayersIcon },
+  { id: 'manage-users', label: 'Kelola Pengguna', icon: UsersIcon },
   { id: 'activity-log', label: 'Log Aktivitas', icon: ActivityIcon },
 ];
 

@@ -974,3 +974,79 @@ export const TECHNICIAN_PERFORMANCE = [
     pesanan_selesai: 17,
   },
 ];
+
+// ============================================================
+// Data Pengguna & Resep Awal (Akses & Inventaris)
+// ============================================================
+
+export const INITIAL_USERS = [
+  {
+    id: 'USR-01',
+    nama: 'Hendra Wijaya',
+    username: 'hendra',
+    password: '123',
+    peran: 'admin',
+    aktif: true,
+  },
+  {
+    id: 'USR-02',
+    nama: 'Sinta Maharani',
+    username: 'sinta',
+    password: '123',
+    peran: 'kasir',
+    aktif: true,
+  },
+  {
+    id: 'USR-03',
+    nama: 'Rizky Ramadhan',
+    username: 'rizky',
+    password: '123',
+    peran: 'teknisi',
+    aktif: true,
+  },
+  {
+    id: 'USR-04',
+    nama: 'Bagas Saputra',
+    username: 'bagas',
+    password: '123',
+    peran: 'manajer',
+    aktif: true,
+  },
+  {
+    id: 'USR-05',
+    nama: 'Aulia Putri',
+    username: 'aulia',
+    password: '123',
+    peran: 'qc',
+    aktif: true,
+  },
+  {
+    id: 'USR-06',
+    nama: 'Rama Pratama',
+    username: 'rama',
+    password: '123',
+    peran: 'kasir',
+    aktif: false,
+  },
+];
+
+export const INITIAL_RECIPES = {
+  'SRV-01': [
+    { id_bahan: 'BHN-01', jumlah: 1 },
+    { id_bahan: 'BHN-02', jumlah: 1 },
+    { id_bahan: 'BHN-07', jumlah: 1 },
+  ],
+  'SRV-02': [
+    { id_bahan: 'BHN-01', jumlah: 1 },
+    { id_bahan: 'BHN-07', jumlah: 1 },
+  ],
+  'SRV-03': [
+    { id_bahan: 'BHN-04', jumlah: 1 },
+    { id_bahan: 'BHN-07', jumlah: 1 },
+  ],
+  'SRV-04': [
+    { id_bahan: 'BHN-03', jumlah: 1 },
+    { id_bahan: 'BHN-07', jumlah: 1 },
+  ],
+  'SRV-05': [{ id_bahan: 'BHN-05', jumlah: 1 }],
+};

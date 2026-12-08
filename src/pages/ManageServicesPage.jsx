@@ -8,8 +8,15 @@ const EMPTY_FORM = {
   durationDays: '',
 };
 
-export function ManageServicesPage({ onNotify }) {
-  const [services, setServices] = useState(INITIAL_SERVICES);
+export function ManageServicesPage({
+  services = INITIAL_SERVICES,
+  onAddService,
+  onUpdateService,
+  onNotify,
+}) {
+  const [localServices, setLocalServices] = useState(services);
+  const activeServices = onAddService ? services : localServices;
+
   const [search, setSearch] = useState('');
   const [panelOpen, setPanelOpen] = useState(true);
   const [editingId, setEditingId] = useState(null);
@@ -18,9 +25,9 @@ export function ManageServicesPage({ onNotify }) {
 
   const filteredServices = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return services;
-    return services.filter((srv) => srv.name.toLowerCase().includes(q));
-  }, [services, search]);
+    if (!q) return activeServices;
+    return activeServices.filter((srv) => srv.name.toLowerCase().includes(q));
+  }, [activeServices, search]);
 
   function openCreateForm() {
     setEditingId(null);
@@ -49,7 +56,7 @@ export function ManageServicesPage({ onNotify }) {
     if (!trimmedName) {
       nextErrors.name = 'Nama layanan wajib diisi';
     } else {
-      const duplicate = services.some(
+      const duplicate = activeServices.some(
         (srv) =>
           srv.name.toLowerCase() === trimmedName.toLowerCase() &&
           srv.id !== editingId
@@ -86,14 +93,22 @@ export function ManageServicesPage({ onNotify }) {
     };
 
     if (editingId) {
-      setServices((prev) =>
-        prev.map((srv) => (srv.id === editingId ? { ...srv, ...payload } : srv))
-      );
-      onNotify(`Layanan "${payload.name}" berhasil diperbarui.`);
+      if (onUpdateService) {
+        onUpdateService(editingId, payload);
+      } else {
+        setLocalServices((prev) =>
+          prev.map((srv) => (srv.id === editingId ? { ...srv, ...payload } : srv))
+        );
+      }
+      if (onNotify) onNotify(`Layanan "${payload.name}" berhasil diperbarui.`);
     } else {
-      const nextNum = String(services.length + 1).padStart(2, '0');
-      setServices((prev) => [...prev, { id: `SRV-${nextNum}`, ...payload }]);
-      onNotify(`Layanan "${payload.name}" berhasil ditambahkan.`);
+      if (onAddService) {
+        onAddService(payload);
+      } else {
+        const nextNum = String(activeServices.length + 1).padStart(2, '0');
+        setLocalServices((prev) => [...prev, { id: `SRV-${nextNum}`, ...payload }]);
+      }
+      if (onNotify) onNotify(`Layanan "${payload.name}" berhasil ditambahkan.`);
     }
 
     setEditingId(null);
