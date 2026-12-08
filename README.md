@@ -1,4 +1,4 @@
-# Shoes Laundry System
+# Shoes Laundry System by PT KIN CLONG
 
 Aplikasi web operasional untuk mengelola pesanan laundry sepatu dari penerimaan hingga serah terima (5 peran: Kasir, Teknisi, QC, Manajer, Admin).
 
