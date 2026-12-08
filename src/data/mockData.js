@@ -180,25 +180,26 @@ export function createShoePhotoDataUrl({ merek, tahap, sudut }) {
   const brand = String(merek || '').toLowerCase();
   const angle = String(sudut || '').toLowerCase();
 
-  if (tahap === 'hasil_akhir') {
-    if (brand.includes('samba')) return '/images/shoes/retro-samba.jpg';
-    return '/images/shoes/after-clean.jpg';
+  if (brand.includes('jordan')) return '/images/shoes/air-jordan-1.jpg';
+  if (brand.includes('samba')) return '/images/shoes/adidas-samba.jpg';
+  if (brand.includes('vans')) return '/images/shoes/vans-old-skool.jpg';
+  if (brand.includes('new balance')) return '/images/shoes/new-balance.jpg';
+  if (brand.includes('converse') || brand.includes('puma')) return '/images/shoes/converse-all-star.jpg';
+
+  if (brand.includes('stan smith')) {
+    return tahap === 'hasil_akhir'
+      ? '/images/shoes/stan-smith.jpg'
+      : '/images/shoes/stan-smith-worn.jpg';
   }
 
-  if (tahap === 'progres') {
-    if (brand.includes('samba')) return '/images/shoes/retro-samba.jpg';
-    return '/images/shoes/intake-samping.jpg';
-  }
+  // Untuk Air Force 1 / Nike / input merek umum pada 4 sudut foto
+  if (tahap === 'hasil_akhir') return '/images/shoes/air-force-1.jpg';
+  if (tahap === 'progres') return '/images/shoes/stan-smith-worn.jpg';
 
-  // Tahap intake (4 sudut nyata)
-  if (angle === 'belakang') return '/images/shoes/intake-belakang.jpg';
-  if (angle === 'samping') {
-    return brand.includes('samba') ? '/images/shoes/retro-samba.jpg' : '/images/shoes/intake-samping.jpg';
-  }
-  if (angle === 'atas') return '/images/shoes/intake-atas.jpg';
-
-  if (brand.includes('samba')) return '/images/shoes/retro-samba.jpg';
-  return '/images/shoes/intake-depan.jpg';
+  if (angle === 'belakang') return '/images/shoes/stan-smith.jpg';
+  if (angle === 'samping') return '/images/shoes/adidas-samba.jpg';
+  if (angle === 'atas') return '/images/shoes/after-white.jpg';
+  return '/images/shoes/air-force-1.jpg';
 }
 
 function makeIntakePhotos(merek, waktu, accent) {
