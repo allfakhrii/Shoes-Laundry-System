@@ -25,6 +25,7 @@ export function NewOrderStepperPage({
   onCancel,
 }) {
   const [step, setStep] = useState(1);
+  const [maxStep, setMaxStep] = useState(1);
 
   // Langkah 1: Pelanggan
   const [customerSearch, setCustomerSearch] = useState('');
@@ -128,6 +129,7 @@ export function NewOrderStepperPage({
     }
     setStep2Error('');
     setStep(3);
+    setMaxStep((m) => Math.max(m, 3));
   }
 
   function fillSamplePhoto(angle) {
@@ -224,14 +226,24 @@ export function NewOrderStepperPage({
         {STEPS.map((item) => {
           const isActive = step === item.num;
           const isDone = step > item.num;
+          const canJump = item.num <= maxStep;
           return (
-            <div
+            <button
               key={item.num}
+              type="button"
+              disabled={!canJump}
+              onClick={() => canJump && setStep(item.num)}
               className={`step-item ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
+              style={{
+                cursor: canJump ? 'pointer' : 'not-allowed',
+                opacity: canJump || isActive ? 1 : 0.7,
+                textAlign: 'left',
+              }}
+              title={canJump ? `Buka langkah ${item.num}: ${item.title}` : 'Selesaikan langkah sebelumnya terlebih dahulu'}
             >
               <span className="step-num">{isDone ? <CheckIcon size={14} /> : item.num}</span>
               <span>{item.title}</span>
-            </div>
+            </button>
           );
         })}
       </div>
@@ -303,6 +315,20 @@ export function NewOrderStepperPage({
             </form>
           )}
 
+          <div className="card-subtle" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '12px 16px' }}>
+            <span style={{ fontSize: '13.5px', color: 'var(--color-text-muted)' }}>
+              Pelanggan terpilih: <strong style={{ color: 'var(--color-text)' }}>{selectedCustomer?.nama ?? '-'}</strong>
+            </span>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              disabled={!selectedCustomer}
+              onClick={() => { setStep(2); setMaxStep((m) => Math.max(m, 2)); }}
+            >
+              Lanjut ke Sepatu &amp; Layanan →
+            </button>
+          </div>
+
           <div className="service-select-grid">
             {filteredCustomers.map((c) => {
               const selected = c.id === selectedCustomerId;
@@ -335,7 +361,7 @@ export function NewOrderStepperPage({
               type="button"
               className="btn btn-primary"
               disabled={!selectedCustomer}
-              onClick={() => setStep(2)}
+              onClick={() => { setStep(2); setMaxStep((m) => Math.max(m, 2)); }}
             >
               Lanjut ke Sepatu &amp; Layanan
             </button>
@@ -538,7 +564,7 @@ export function NewOrderStepperPage({
               type="button"
               className="btn btn-primary"
               disabled={!allFourPhotosFilled}
-              onClick={() => setStep(4)}
+              onClick={() => { setStep(4); setMaxStep((m) => Math.max(m, 4)); }}
             >
               Lanjut ke Ringkasan &amp; DP
             </button>
