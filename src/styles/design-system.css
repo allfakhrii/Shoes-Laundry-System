@@ -1769,9 +1769,10 @@ select {
 }
 
 .profile-modal-cover {
-  height: 92px;
+  height: 84px;
   background: linear-gradient(135deg, #162660 0%, #243b8c 55%, #2563eb 100%);
   position: relative;
+  z-index: 1;
   padding: 14px 16px;
   display: flex;
   justify-content: space-between;
@@ -1815,11 +1816,13 @@ select {
 }
 
 .profile-identity-row {
+  position: relative;
+  z-index: 3;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
-  margin-top: -32px;
+  margin-top: -34px;
 }
 
 .profile-avatar-xl {
@@ -1926,4 +1929,10 @@ select {
   gap: 10px;
   padding-top: 6px;
   border-top: 1px solid var(--color-border);
+}
+
+.profile-access-box .badge {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
 }
