@@ -9,6 +9,14 @@ const ROLE_DEVICE_MAP = {
   admin: 'Desktop 1440×900',
 };
 
+const ROLE_ACCESS_MAP = {
+  kasir: ['Daftar Pesanan', 'Pesanan Baru', 'Pesanan Berhasil', 'Serah Terima & Pelunasan', 'Rekap Kas Harian'],
+  teknisi: ['Kanban Workshop', 'Detail Kartu', 'Pindah Tahap', 'Unggah Progres'],
+  qc: ['Antrean QC', 'Perbandingan Before-After'],
+  manajer: ['Dashboard Manajer', 'Inventaris', 'Stok Masuk & Riwayat'],
+  admin: ['Kelola Pengguna', 'Kelola Layanan', 'Kelola Bahan Baku', 'Inventaris', 'Log Aktivitas'],
+};
+
 export function ProfileMenu({ user, onConfirmLogout }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -34,6 +42,7 @@ export function ProfileMenu({ user, onConfirmLogout }) {
 
   const roleKey = String(user.peran || user.role || '').toLowerCase();
   const targetDevice = ROLE_DEVICE_MAP[roleKey] ?? 'Desktop 1440×900';
+  const accessList = ROLE_ACCESS_MAP[roleKey] ?? ['Sistem Operasional'];
 
   return (
     <>
@@ -93,89 +102,88 @@ export function ProfileMenu({ user, onConfirmLogout }) {
           aria-modal="true"
           onClick={() => setProfileOpen(false)}
         >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: '18px' }}>Profil Saya</h3>
+          <div className="profile-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="profile-modal-cover">
+              <span className="profile-cover-tag">Laundry Sepatu · Identitas Akun</span>
               <button
                 type="button"
+                className="profile-cover-close"
                 aria-label="Tutup profil"
                 onClick={() => setProfileOpen(false)}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  cursor: 'pointer',
-                  color: 'var(--color-text-muted)',
-                  display: 'grid',
-                  placeItems: 'center',
-                }}
               >
-                <CloseIcon />
+                <CloseIcon size={16} />
               </button>
             </div>
 
-            <div
-              className="card-subtle"
-              style={{ display: 'flex', alignItems: 'center', gap: '12px' }}
-            >
-              <span
-                className="profile-avatar"
-                style={{ width: '44px', height: '44px', fontSize: '16px', flexShrink: 0 }}
-              >
-                {initials}
-              </span>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--color-text-brand)' }}>
-                  {user.name}
-                </div>
-                <div style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
-                  Peran: <strong>{user.role}</strong>
+            <div className="profile-modal-body">
+              <div className="profile-identity-row">
+                <div className="profile-avatar-xl">{initials}</div>
+                <span className="profile-status-pill">
+                  <span className="profile-status-dot" />
+                  Akun Aktif
+                </span>
+              </div>
+
+              <div className="profile-identity-text">
+                <div className="profile-identity-name">{user.name}</div>
+                <div className="profile-identity-meta">
+                  <span>@{user.username ?? 'pengguna'}</span>
+                  <span>·</span>
+                  <span className="badge badge-antrean">{user.role}</span>
                 </div>
               </div>
-            </div>
 
-            <div className="card-subtle">
-              <div className="detail-kv-list">
-                <div className="detail-kv-row">
-                  <span className="detail-kv-label">ID Akun</span>
-                  <strong style={{ color: 'var(--color-text-brand)' }}>: {user.id ?? 'USR-01'}</strong>
+              <div className="profile-info-grid">
+                <div className="profile-info-tile">
+                  <span className="profile-tile-label">ID Akun</span>
+                  <span className="profile-tile-value">{user.id ?? 'USR-01'}</span>
                 </div>
-                <div className="detail-kv-row">
-                  <span className="detail-kv-label">Username</span>
-                  <span className="detail-kv-value">: {user.username ?? '-'}</span>
+                <div className="profile-info-tile">
+                  <span className="profile-tile-label">Peran Sistem</span>
+                  <span className="profile-tile-value">{user.role}</span>
                 </div>
-                <div className="detail-kv-row">
-                  <span className="detail-kv-label">Perangkat</span>
-                  <span className="detail-kv-value">: {targetDevice}</span>
+                <div className="profile-info-tile">
+                  <span className="profile-tile-label">Perangkat Kerja</span>
+                  <span className="profile-tile-value">{targetDevice}</span>
                 </div>
-                <div className="detail-kv-row">
-                  <span className="detail-kv-label">Status</span>
-                  <span>
-                    : <span className="badge badge-selesai">Aktif</span>
-                  </span>
+                <div className="profile-info-tile">
+                  <span className="profile-tile-label">Sesi Login</span>
+                  <span className="profile-tile-value">Aktif · Hari ini</span>
                 </div>
               </div>
-            </div>
 
-            <div className="modal-actions" style={{ justifyContent: 'space-between' }}>
-              <button
-                type="button"
-                className="btn btn-outline"
-                style={{ color: 'var(--color-danger-text)', borderColor: 'var(--color-danger-border)' }}
-                onClick={() => {
-                  setProfileOpen(false);
-                  setConfirmOpen(true);
-                }}
-              >
-                <LogoutIcon />
-                Keluar
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setProfileOpen(false)}
-              >
-                Tutup
-              </button>
+              <div className="profile-access-box">
+                <span className="profile-tile-label">Cakupan Akses Peran</span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {accessList.map((item) => (
+                    <span key={item} className="badge badge-bone" style={{ fontSize: '11.5px' }}>
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="profile-modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{ color: 'var(--color-danger-text)', borderColor: 'var(--color-danger-border)' }}
+                  onClick={() => {
+                    setProfileOpen(false);
+                    setConfirmOpen(true);
+                  }}
+                >
+                  <LogoutIcon />
+                  Keluar Akun
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setProfileOpen(false)}
+                >
+                  Tutup
+                </button>
+              </div>
             </div>
           </div>
         </div>
