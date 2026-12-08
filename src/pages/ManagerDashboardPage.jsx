@@ -7,6 +7,7 @@ import {
   TrendingUpIcon,
   WalletIcon,
 } from '../components/Icons';
+import { RevenueBarChart } from '../components/RevenueBarChart';
 import { StatusBadge } from '../components/StatusBadge';
 import {
   DASHBOARD_REVENUE_SERIES,
@@ -23,20 +24,12 @@ const ALL_STATUSES = [
   'diserahkan',
 ];
 
-function formatCompactRupiah(amount) {
-  if (amount >= 1000000) {
-    return `Rp ${(amount / 1000000).toFixed(2).replace('.', ',')} jt`;
-  }
-  if (amount >= 1000) {
-    return `Rp ${Math.round(amount / 1000)} rb`;
-  }
-  return formatRupiah(amount);
-}
 
 export function ManagerDashboardPage({
   orders,
   materials,
   sessionExtraRevenue = 0,
+  theme = 'light',
   onGoToRestock,
 }) {
   const [revenuePeriod, setRevenuePeriod] = useState('harian'); // 'harian' | 'mingguan'
@@ -105,11 +98,7 @@ export function ManagerDashboardPage({
     return Array.from(map.values()).sort((a, b) => b.jumlah - a.jumlah || b.total - a.total);
   }, [orders, simulateEmpty]);
 
-  const maxChartOmzet = useMemo(
-    () => Math.max(1, ...revenueSeries.map((item) => item.omzet)),
-    [revenueSeries]
-  );
-
+  
   const maxServiceCount = useMemo(
     () => Math.max(1, ...topServices.map((item) => item.jumlah)),
     [topServices]
@@ -262,25 +251,7 @@ export function ManagerDashboardPage({
                 </div>
               </div>
 
-              <div className="bar-chart-grid" role="img" aria-label="Grafik batang omzet">
-                {revenueSeries.map((item, idx) => {
-                  const heightPct = Math.max(8, Math.round((item.omzet / maxChartOmzet) * 100));
-                  const isLatest = idx === revenueSeries.length - 1;
-                  return (
-                    <div key={item.label} className="bar-col" title={`${item.label}: ${formatRupiah(item.omzet)} (${item.transaksi} transaksi)`}>
-                      <span className="bar-value-top">{formatCompactRupiah(item.omzet)}</span>
-                      <div className="bar-track-vertical">
-                        <div
-                          className={`bar-rect ${isLatest ? 'is-highlight' : ''}`}
-                          style={{ height: `${heightPct}%` }}
-                        />
-                      </div>
-                      <span className="bar-label">{item.label}</span>
-                      <span className="bar-sub">{item.transaksi} trx</span>
-                    </div>
-                  );
-                })}
-              </div>
+              <RevenueBarChart series={revenueSeries} theme={theme} />
             </section>
 
             {/* Jumlah Pesanan per Status */}

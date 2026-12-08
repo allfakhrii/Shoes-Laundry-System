@@ -787,6 +787,7 @@ export function App() {
               orders={orders}
               materials={materials}
               sessionExtraRevenue={sessionExtraRevenue}
+              theme={theme}
               onGoToRestock={openRestockForMaterial}
             />
           )}
