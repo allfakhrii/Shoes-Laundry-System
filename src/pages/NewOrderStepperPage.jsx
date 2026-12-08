@@ -22,10 +22,10 @@ export function NewOrderStepperPage({
   services = INITIAL_SERVICES,
   onAddCustomer,
   onCreateOrder,
+  onNotify,
   onCancel,
 }) {
   const [step, setStep] = useState(1);
-  const [maxStep, setMaxStep] = useState(1);
 
   // Langkah 1: Pelanggan
   const [customerSearch, setCustomerSearch] = useState('');
@@ -49,6 +49,7 @@ export function NewOrderStepperPage({
     Samping: { status: 'empty', url: '' },
     Atas: { status: 'empty', url: '' },
   });
+  const [step3Notice, setStep3Notice] = useState('');
 
   // Langkah 4: Ringkasan & DP
   const [dpInput, setDpInput] = useState('');
@@ -81,12 +82,88 @@ export function NewOrderStepperPage({
 
   const allFourPhotosFilled = ANGLES.every((ang) => photos[ang].status === 'filled');
 
+  function notify(msg) {
+    if (onNotify) onNotify(msg);
+  }
+
+  function validateStep1() {
+    if (!selectedCustomer) {
+      const msg = 'Pilih atau tambahkan pelanggan terlebih dahulu.';
+      setCustError(msg);
+      notify(msg);
+      return false;
+    }
+    return true;
+  }
+
+  function validateStep2() {
+    if (!merek.trim()) {
+      const msg = 'Merek sepatu wajib diisi terlebih dahulu.';
+      setStep2Error(msg);
+      notify(msg);
+      return false;
+    }
+    if (!estimasiSelesaiISO || estimasiSelesaiISO < TODAY_ISO) {
+      const msg = 'Estimasi selesai tidak boleh sebelum tanggal masuk.';
+      setStep2Error(msg);
+      notify(msg);
+      return false;
+    }
+    if (selectedServiceIds.length === 0) {
+      const msg = 'Belum ada layanan dipilih. Pilih minimal 1 layanan.';
+      setStep2Error(msg);
+      notify(msg);
+      return false;
+    }
+    setStep2Error('');
+    return true;
+  }
+
+  function validateStep3() {
+    if (!allFourPhotosFilled) {
+      const msg = 'Keempat foto sudut (Depan, Belakang, Samping, Atas) wajib diisi terlebih dahulu.';
+      setStep3Notice(msg);
+      notify(msg);
+      return false;
+    }
+    setStep3Notice('');
+    return true;
+  }
+
+  function handleStepClick(targetNum) {
+    if (targetNum === step) return;
+
+    // Bisa selalu kembali ke langkah sebelumnya
+    if (targetNum < step) {
+      setStep(targetNum);
+      return;
+    }
+
+    // Cek validasi berurutan saat lompat ke langkah berikutnya
+    if (targetNum >= 2 && !validateStep1()) {
+      setStep(1);
+      return;
+    }
+    if (targetNum >= 3 && !validateStep2()) {
+      setStep(2);
+      return;
+    }
+    if (targetNum >= 4 && !validateStep3()) {
+      setStep(3);
+      return;
+    }
+
+    setStep(targetNum);
+  }
+
   function handleSaveNewCustomer(e) {
     e.preventDefault();
     const nama = newCustName.trim();
     const wa = newCustWa.trim();
     if (!nama || !wa) {
-      setCustError('Nama dan nomor WhatsApp wajib diisi.');
+      const msg = 'Nama dan nomor WhatsApp wajib diisi.';
+      setCustError(msg);
+      notify(msg);
       return;
     }
 
@@ -95,7 +172,9 @@ export function NewOrderStepperPage({
       (c) => c.whatsapp.replace(/[^0-9]/g, '') === normalizedWa
     );
     if (duplicate) {
-      setCustError('Nomor WhatsApp sudah terdaftar');
+      const msg = 'Nomor WhatsApp sudah terdaftar';
+      setCustError(msg);
+      notify(msg);
       return;
     }
 
@@ -105,6 +184,7 @@ export function NewOrderStepperPage({
     setNewCustWa('');
     setCustError('');
     setShowNewCustomerForm(false);
+    notify(`Pelanggan "${created.nama}" berhasil ditambahkan.`);
   }
 
   function toggleService(id) {
@@ -114,25 +194,23 @@ export function NewOrderStepperPage({
     );
   }
 
+  function goToStep2() {
+    if (!validateStep1()) return;
+    setStep(2);
+  }
+
   function goToStep3() {
-    if (!merek.trim()) {
-      setStep2Error('Merek sepatu wajib diisi.');
-      return;
-    }
-    if (!estimasiSelesaiISO || estimasiSelesaiISO < TODAY_ISO) {
-      setStep2Error('Estimasi selesai tidak boleh sebelum tanggal masuk.');
-      return;
-    }
-    if (selectedServiceIds.length === 0) {
-      setStep2Error('Belum ada layanan dipilih');
-      return;
-    }
-    setStep2Error('');
+    if (!validateStep2()) return;
     setStep(3);
-    setMaxStep((m) => Math.max(m, 3));
+  }
+
+  function goToStep4() {
+    if (!validateStep3()) return;
+    setStep(4);
   }
 
   function fillSamplePhoto(angle) {
+    setStep3Notice('');
     const url = createShoePhotoDataUrl({
       merek: merek.trim() || 'Sepatu Pelanggan',
       tahap: 'intake',
@@ -149,6 +227,7 @@ export function NewOrderStepperPage({
       ...prev,
       [angle]: { status: 'failed', url: '' },
     }));
+    notify(`Simulasi gagal unggah foto sudut ${angle}.`);
   }
 
   function handleFileUpload(angle, event) {
@@ -156,6 +235,7 @@ export function NewOrderStepperPage({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      setStep3Notice('');
       setPhotos((prev) => ({
         ...prev,
         [angle]: { status: 'filled', url: String(reader.result || '') },
@@ -166,6 +246,7 @@ export function NewOrderStepperPage({
   }
 
   function fillAllSamplePhotos() {
+    setStep3Notice('');
     const next = {};
     ANGLES.forEach((angle) => {
       next[angle] = {
@@ -184,7 +265,9 @@ export function NewOrderStepperPage({
     e.preventDefault();
     const dp = Number(dpInput);
     if (!dpInput || Number.isNaN(dp) || dp <= 0 || dp > totalTagihan) {
-      setDpError('DP harus lebih dari 0 dan tidak melebihi total');
+      const msg = 'DP harus lebih dari 0 dan tidak melebihi total';
+      setDpError(msg);
+      notify(msg);
       return;
     }
 
@@ -226,20 +309,13 @@ export function NewOrderStepperPage({
         {STEPS.map((item) => {
           const isActive = step === item.num;
           const isDone = step > item.num;
-          const canJump = item.num <= maxStep;
           return (
             <button
               key={item.num}
               type="button"
-              disabled={!canJump}
-              onClick={() => canJump && setStep(item.num)}
+              onClick={() => handleStepClick(item.num)}
               className={`step-item ${isActive ? 'is-active' : ''} ${isDone ? 'is-done' : ''}`}
-              style={{
-                cursor: canJump ? 'pointer' : 'not-allowed',
-                opacity: canJump || isActive ? 1 : 0.7,
-                textAlign: 'left',
-              }}
-              title={canJump ? `Buka langkah ${item.num}: ${item.title}` : 'Selesaikan langkah sebelumnya terlebih dahulu'}
+              style={{ cursor: 'pointer', textAlign: 'left' }}
             >
               <span className="step-num">{isDone ? <CheckIcon size={14} /> : item.num}</span>
               <span>{item.title}</span>
@@ -315,16 +391,14 @@ export function NewOrderStepperPage({
             </form>
           )}
 
-          <div className="card-subtle" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '12px 16px' }}>
+          <div
+            className="card-subtle"
+            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap', padding: '12px 16px' }}
+          >
             <span style={{ fontSize: '13.5px', color: 'var(--color-text-muted)' }}>
               Pelanggan terpilih: <strong style={{ color: 'var(--color-text)' }}>{selectedCustomer?.nama ?? '-'}</strong>
             </span>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              disabled={!selectedCustomer}
-              onClick={() => { setStep(2); setMaxStep((m) => Math.max(m, 2)); }}
-            >
+            <button type="button" className="btn btn-primary btn-sm" onClick={goToStep2}>
               Lanjut ke Sepatu &amp; Layanan →
             </button>
           </div>
@@ -337,7 +411,10 @@ export function NewOrderStepperPage({
                   key={c.id}
                   type="button"
                   className={`service-select-card ${selected ? 'is-selected' : ''}`}
-                  onClick={() => setSelectedCustomerId(c.id)}
+                  onClick={() => {
+                    setCustError('');
+                    setSelectedCustomerId(c.id);
+                  }}
                 >
                   <div>
                     <div style={{ fontWeight: 700, color: 'var(--color-text-brand)' }}>{c.nama}</div>
@@ -357,12 +434,7 @@ export function NewOrderStepperPage({
             <span style={{ fontSize: '13px', color: 'var(--color-text-muted)' }}>
               Pelanggan terpilih: <strong>{selectedCustomer?.nama ?? '-'}</strong>
             </span>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!selectedCustomer}
-              onClick={() => { setStep(2); setMaxStep((m) => Math.max(m, 2)); }}
-            >
+            <button type="button" className="btn btn-primary" onClick={goToStep2}>
               Lanjut ke Sepatu &amp; Layanan
             </button>
           </div>
@@ -375,10 +447,10 @@ export function NewOrderStepperPage({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="two-col-grid">
               <div className="form-group">
-                <label className="form-label" htmlFor="shoe-brand">Merek Sepatu</label>
+                <label className="form-label" htmlFor="shoe-brand">Merek Sepatu *</label>
                 <input
                   id="shoe-brand"
-                  className="input"
+                  className={`input ${step2Error && !merek.trim() ? 'has-error' : ''}`}
                   placeholder="Contoh: Nike Dunk Low Panda"
                   value={merek}
                   onChange={(e) => {
@@ -415,7 +487,7 @@ export function NewOrderStepperPage({
             </div>
 
             <div className="form-group">
-              <span className="form-label">Pilih Layanan (dapat lebih dari satu)</span>
+              <span className="form-label">Pilih Layanan * (dapat lebih dari satu)</span>
               <div className="service-select-grid">
                 {services.map((srv) => {
                   const active = selectedServiceIds.includes(srv.id);
@@ -440,8 +512,6 @@ export function NewOrderStepperPage({
                 })}
               </div>
             </div>
-
-            {step2Error && <span className="error-text">{step2Error}</span>}
           </div>
 
           <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -468,6 +538,12 @@ export function NewOrderStepperPage({
               </strong>
             </div>
 
+            {step2Error && (
+              <div className="login-error" role="alert">
+                {step2Error}
+              </div>
+            )}
+
             <div className="modal-actions" style={{ marginTop: '8px' }}>
               <button type="button" className="btn btn-outline" onClick={() => setStep(1)}>
                 Kembali
@@ -492,6 +568,12 @@ export function NewOrderStepperPage({
               Isi 4 Foto Contoh Cepat
             </button>
           </div>
+
+          {step3Notice && (
+            <div className="login-error" role="alert">
+              {step3Notice}
+            </div>
+          )}
 
           <div className="photo-slots-grid">
             {ANGLES.map((angle) => {
@@ -564,7 +646,7 @@ export function NewOrderStepperPage({
               type="button"
               className="btn btn-primary"
               disabled={!allFourPhotosFilled}
-              onClick={() => { setStep(4); setMaxStep((m) => Math.max(m, 4)); }}
+              onClick={goToStep4}
             >
               Lanjut ke Ringkasan &amp; DP
             </button>
@@ -611,7 +693,7 @@ export function NewOrderStepperPage({
           <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <h3 style={{ fontSize: '16px' }}>Pembayaran DP</h3>
             <div className="form-group">
-              <label className="form-label" htmlFor="dp-input">Nominal DP (Rp)</label>
+              <label className="form-label" htmlFor="dp-input">Nominal DP (Rp) *</label>
               <input
                 id="dp-input"
                 type="number"

@@ -803,6 +803,7 @@ export function App() {
               services={services}
               onAddCustomer={handleAddCustomer}
               onCreateOrder={handleCreateOrder}
+              onNotify={setToast}
               onCancel={() => setActivePage('orders-list')}
             />
           )}
