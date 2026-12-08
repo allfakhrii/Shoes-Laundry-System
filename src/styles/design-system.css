@@ -870,3 +870,439 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   Extensions for Fakhri's Screens (F-11, F-19/20, F-23, F-26)
+   ============================================================ */
+
+.sidebar-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(208, 230, 253, 0.6);
+  padding: 10px 14px 4px;
+}
+
+.kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpi-card.is-success {
+  background-color: #ecfdf5;
+  border-color: rgba(22, 101, 52, 0.12);
+}
+
+.kpi-card.is-danger {
+  background-color: #fef2f2;
+  border-color: rgba(185, 28, 28, 0.14);
+}
+
+.kpi-subtext {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 3px;
+}
+
+.kpi-value-md {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--color-royal-blue);
+  line-height: 1.2;
+  margin-top: 3px;
+}
+
+.two-col-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.two-col-weighted {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.section-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.section-card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-royal-blue);
+}
+
+/* Segmented Tabs */
+.tab-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--color-bone-soft);
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(22, 38, 96, 0.08);
+}
+
+.tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab-btn:hover {
+  color: var(--color-royal-blue);
+}
+
+.tab-btn.is-active {
+  background-color: var(--color-royal-blue);
+  color: #ffffff;
+}
+
+/* Timeline */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  padding-bottom: 18px;
+  position: relative;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline-marker-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.timeline-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--color-powder-blue);
+  border: 3px solid var(--color-royal-blue);
+  margin-top: 3px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.timeline-item.is-latest .timeline-dot {
+  background-color: var(--color-royal-blue);
+  box-shadow: 0 0 0 4px var(--color-powder-blue);
+}
+
+.timeline-line {
+  width: 2px;
+  flex: 1;
+  background-color: var(--color-border-strong);
+  margin-top: 4px;
+}
+
+.timeline-item:last-child .timeline-line {
+  display: none;
+}
+
+.timeline-body {
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timeline-note {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* Media Gallery */
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.photo-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+}
+
+.photo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-float);
+  border-color: var(--color-royal-blue);
+}
+
+.photo-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--color-surface-subtle);
+  overflow: hidden;
+}
+
+.photo-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: rgba(22, 38, 96, 0.82);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.photo-meta {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Checklist Cards (Serah Terima) */
+.checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.checklist-card {
+  border-radius: var(--radius-md);
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.checklist-card.is-passed {
+  background-color: #ecfdf5;
+  border-color: #86efac;
+}
+
+.checklist-card.is-pending {
+  background-color: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.checklist-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.checklist-card.is-passed .checklist-icon {
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.checklist-card.is-pending .checklist-icon {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+/* Progress / Indicator Bars */
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-slate-bg);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-royal-blue);
+  transition: width 0.25s ease;
+}
+
+.progress-fill.is-danger {
+  background-color: var(--color-danger-solid);
+}
+
+.progress-fill.is-warning {
+  background-color: #d97706;
+}
+
+.progress-fill.is-success {
+  background-color: #16a34a;
+}
+
+/* Chart Bars (Dashboard Manajer) */
+.bar-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bar-chart-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: end;
+  height: 220px;
+  padding: 18px 12px 6px;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+}
+
+.bar-value-top {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-royal-blue);
+  white-space: nowrap;
+}
+
+.bar-track-vertical {
+  width: 100%;
+  max-width: 52px;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar-rect {
+  width: 100%;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, var(--color-royal-blue) 0%, #2d4696 100%);
+  transition: height 0.3s ease, opacity 0.15s ease;
+  min-height: 8px;
+}
+
+.bar-rect.is-highlight {
+  background: linear-gradient(180deg, #1d4ed8 0%, var(--color-royal-blue) 100%);
+}
+
+.bar-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.bar-sub {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+/* Quick Selector Chips */
+.chip-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip-btn {
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--color-royal-blue);
+  background-color: var(--color-powder-blue-soft);
+}
+
+.chip-btn.is-active {
+  background-color: var(--color-royal-blue);
+  border-color: var(--color-royal-blue);
+  color: #ffffff;
+}
+
+/* Responsive Extensions */
+@media (max-width: 1120px) {
+  .kpi-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col-grid,
+  .two-col-weighted {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .kpi-grid-4,
+  .checklist-grid {
+    grid-template-columns: 1fr;
+  }
+}

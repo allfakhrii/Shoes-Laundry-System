@@ -1,14 +1,22 @@
 import {
   ActivityIcon,
+  BarChartIcon,
   CheckCircleIcon,
   ClipboardCheckIcon,
+  FileTextIcon,
   LayersIcon,
+  PackageCheckIcon,
+  PackagePlusIcon,
   ShoeIcon,
 } from './Icons';
 
 const NAV_ITEMS = [
+  { id: 'dashboard-manager', label: 'Dashboard Manajer', icon: BarChartIcon },
   { id: 'order-success', label: 'Pesanan Berhasil', icon: CheckCircleIcon },
+  { id: 'order-detail', label: 'Detail Pesanan', icon: FileTextIcon },
+  { id: 'handover-payment', label: 'Serah Terima & Pelunasan', icon: PackageCheckIcon },
   { id: 'qc-queue', label: 'Antrean QC', icon: ClipboardCheckIcon },
+  { id: 'stock-in-history', label: 'Stok Masuk & Riwayat', icon: PackagePlusIcon },
   { id: 'manage-services', label: 'Kelola Layanan', icon: LayersIcon },
   { id: 'activity-log', label: 'Log Aktivitas', icon: ActivityIcon },
 ];
