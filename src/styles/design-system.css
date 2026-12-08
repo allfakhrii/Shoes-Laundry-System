@@ -373,11 +373,18 @@ select {
 
 .kpi-card {
   border-radius: var(--radius-md);
-  padding: 18px 22px;
+  padding: 16px 18px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid rgba(22, 38, 96, 0.06);
+}
+
+.kpi-card > div:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .kpi-card.is-powder {
@@ -720,6 +727,7 @@ select {
 }
 
 .table td {
+  font-variant-numeric: tabular-nums;
   padding: 12px 14px;
   border-bottom: 1px solid var(--color-border);
   vertical-align: middle;
@@ -900,6 +908,16 @@ select {
   gap: 14px;
 }
 
+.kpi-grid-4 .kpi-card {
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.kpi-grid-4 .kpi-icon-circle {
+  width: 40px;
+  height: 40px;
+}
+
 .kpi-card.is-success {
   background-color: var(--color-success-surface);
   border-color: var(--color-success-border);
@@ -918,10 +936,12 @@ select {
 
 .kpi-value-md {
   font-family: var(--font-heading);
-  font-size: 22px;
+  font-size: clamp(16px, 1.35vw, 20px);
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--color-royal-blue);
-  line-height: 1.2;
+  line-height: 1.25;
   margin-top: 3px;
 }
 
@@ -1935,4 +1955,10 @@ select {
   background-color: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border-strong);
+}
+
+@media (min-width: 721px) and (max-width: 1260px) {
+  .kpi-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
