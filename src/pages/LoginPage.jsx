@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { EyeIcon, EyeOffIcon, ShoeIcon } from '../components/Icons';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { INITIAL_USERS } from '../data/mockData';
 import '../styles/login.css';
 
-export function LoginPage({ users = INITIAL_USERS, onLoginSuccess }) {
+export function LoginPage({ users = INITIAL_USERS, onLoginSuccess, theme = 'light', onToggleTheme }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -58,7 +59,13 @@ export function LoginPage({ users = INITIAL_USERS, onLoginSuccess }) {
   }
 
   return (
-    <div className="login-page">
+    <div className="login-page" style={{ position: 'relative' }}>
+      {onToggleTheme && (
+        <div style={{ position: 'absolute', top: '20px', right: '24px' }}>
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+        </div>
+      )}
+
       <form className="login-card" onSubmit={handleSubmit} noValidate>
         <div className="login-brand">
           <div className="login-brand-icon">

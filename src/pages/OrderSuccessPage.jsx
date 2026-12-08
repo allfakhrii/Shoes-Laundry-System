@@ -3,10 +3,18 @@ import { BarcodeSvg } from '../components/BarcodeSvg';
 import { BarcodeIcon, CheckIcon, PrinterIcon } from '../components/Icons';
 import { SAMPLE_ORDER_SUCCESS, formatRupiah } from '../data/mockData';
 
-export function OrderSuccessPage({ onNotify }) {
-  const [previewMode, setPreviewMode] = useState(null); // 'nota' | 'barcode' | null
-  const order = SAMPLE_ORDER_SUCCESS;
-  const serviceNames = order.layanan.map((item) => item.nama).join(', ');
+export function OrderSuccessPage({
+  order = SAMPLE_ORDER_SUCCESS,
+  onNewOrder,
+  onGoToOrders,
+  onNotify,
+}) {
+  const [previewMode, setPreviewMode] = useState(null);
+  const serviceNames = (order.layanan ?? []).map((item) => item.nama).join(', ');
+  const totalPaid = order.pembayaran
+    ? order.pembayaran.reduce((sum, p) => sum + p.jumlah, 0)
+    : order.dp_dibayar ?? 0;
+  const remaining = Math.max(0, (order.total_tagihan ?? 0) - totalPaid);
 
   return (
     <>
@@ -24,12 +32,11 @@ export function OrderSuccessPage({ onNotify }) {
         </div>
 
         <div className="order-success-grid">
-          {/* Kolom Kiri: Ringkasan Pesanan */}
           <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '14px' }}>
             <div className="detail-kv-list">
               <div className="detail-kv-row">
                 <span className="detail-kv-label">ID Pesanan</span>
-                <strong style={{ color: 'var(--color-royal-blue)' }}>: {order.id_pesanan}</strong>
+                <strong style={{ color: 'var(--color-text-brand)' }}>: {order.id_pesanan}</strong>
               </div>
               <div className="detail-kv-row">
                 <span className="detail-kv-label">Pelanggan</span>
@@ -54,27 +61,26 @@ export function OrderSuccessPage({ onNotify }) {
             <div className="detail-kv-list">
               <div className="detail-kv-row">
                 <span className="detail-kv-label">Total</span>
-                <strong style={{ color: 'var(--color-royal-blue)' }}>: {formatRupiah(order.total_tagihan)}</strong>
+                <strong style={{ color: 'var(--color-text-brand)' }}>: {formatRupiah(order.total_tagihan)}</strong>
               </div>
               <div className="detail-kv-row">
                 <span className="detail-kv-label">DP</span>
-                <span className="detail-kv-value">: {formatRupiah(order.dp_dibayar)}</span>
+                <span className="detail-kv-value">: {formatRupiah(totalPaid)}</span>
               </div>
               <div className="detail-kv-row">
                 <span className="detail-kv-label">Sisa</span>
-                <strong style={{ color: 'var(--color-royal-blue)' }}>: {formatRupiah(order.sisa_tagihan)}</strong>
+                <strong style={{ color: 'var(--color-text-brand)' }}>: {formatRupiah(remaining)}</strong>
               </div>
             </div>
           </div>
 
-          {/* Kolom Tengah: Pratinjau Nota Pembayaran */}
           <div className="receipt-mini-card">
-            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-royal-blue)' }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-brand)' }}>
               Nota Pembayaran
             </div>
             <div className="receipt-paper">
               <div style={{ textAlign: 'center', marginBottom: '4px' }}>
-                <div style={{ fontWeight: 800, fontSize: '13.5px', color: 'var(--color-royal-blue)' }}>
+                <div style={{ fontWeight: 800, fontSize: '13.5px', color: 'var(--color-text-brand)' }}>
                   Laundry Sepatu
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
@@ -91,11 +97,11 @@ export function OrderSuccessPage({ onNotify }) {
               </div>
               <div className="receipt-row">
                 <span>DP</span>
-                <span>{formatRupiah(order.dp_dibayar)}</span>
+                <span>{formatRupiah(totalPaid)}</span>
               </div>
               <div className="receipt-row">
                 <span>Sisa</span>
-                <strong>{formatRupiah(order.sisa_tagihan)}</strong>
+                <strong>{formatRupiah(remaining)}</strong>
               </div>
               <hr style={{ border: 'none', borderTop: '1px dashed var(--color-border-strong)', margin: '4px 0 2px' }} />
               <div style={{ textAlign: 'center', fontSize: '11.5px', color: 'var(--color-text-muted)' }}>
@@ -104,14 +110,13 @@ export function OrderSuccessPage({ onNotify }) {
             </div>
           </div>
 
-          {/* Kolom Kanan: Pratinjau Barcode Tag */}
           <div className="barcode-preview-card">
-            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-royal-blue)', alignSelf: 'flex-start' }}>
+            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-text-brand)', alignSelf: 'flex-start' }}>
               Barcode Tag
             </div>
-            <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+            <div className="barcode-scannable-wrap" style={{ margin: 'auto 0' }}>
               <BarcodeSvg value={order.id_pesanan} />
-              <strong style={{ fontSize: '13.5px', letterSpacing: '0.04em', color: 'var(--color-royal-blue)' }}>
+              <strong style={{ fontSize: '13.5px', letterSpacing: '0.04em', color: '#162660' }}>
                 {order.id_pesanan}
               </strong>
             </div>
@@ -142,14 +147,18 @@ export function OrderSuccessPage({ onNotify }) {
             <button
               type="button"
               className="btn btn-outline"
-              onClick={() => onNotify('Navigasi ke langkah 1: Pesanan Baru')}
+              onClick={() =>
+                onNewOrder ? onNewOrder() : onNotify?.('Navigasi ke langkah 1: Pesanan Baru')
+              }
             >
               Pesanan Baru
             </button>
             <button
               type="button"
               className="btn btn-outline"
-              onClick={() => onNotify('Navigasi ke halaman Daftar Pesanan')}
+              onClick={() =>
+                onGoToOrders ? onGoToOrders() : onNotify?.('Navigasi ke halaman Daftar Pesanan')
+              }
             >
               Ke Daftar
             </button>
@@ -162,7 +171,7 @@ export function OrderSuccessPage({ onNotify }) {
           <div className="modal-card modal-card-wide">
             <h3 style={{ fontSize: '18px' }}>Cetak Nota Pembayaran</h3>
             <div className="receipt-paper" style={{ padding: '18px', fontSize: '13.5px' }}>
-              <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '15px', color: 'var(--color-royal-blue)' }}>
+              <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '15px', color: 'var(--color-text-brand)' }}>
                 LAUNDRY SEPATU · NOTA RESMI
               </div>
               <div className="receipt-row">
@@ -199,11 +208,11 @@ export function OrderSuccessPage({ onNotify }) {
               </div>
               <div className="receipt-row">
                 <span>DP Dibayar</span>
-                <span>{formatRupiah(order.dp_dibayar)}</span>
+                <span>{formatRupiah(totalPaid)}</span>
               </div>
               <div className="receipt-row">
                 <strong>Sisa Tagihan</strong>
-                <strong>{formatRupiah(order.sisa_tagihan)}</strong>
+                <strong>{formatRupiah(remaining)}</strong>
               </div>
             </div>
             <div className="modal-actions">
@@ -241,10 +250,12 @@ export function OrderSuccessPage({ onNotify }) {
               <div style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--color-text-muted)' }}>
                 {order.sepatu.merek} · {order.pelanggan.nama}
               </div>
-              <BarcodeSvg value={order.id_pesanan} />
-              <strong style={{ letterSpacing: '0.06em', color: 'var(--color-royal-blue)' }}>
-                {order.id_pesanan}
-              </strong>
+              <div className="barcode-scannable-wrap">
+                <BarcodeSvg value={order.id_pesanan} />
+                <strong style={{ letterSpacing: '0.06em', color: '#162660' }}>
+                  {order.id_pesanan}
+                </strong>
+              </div>
               <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
                 Est. Selesai: {order.estimasi_selesai}
               </span>

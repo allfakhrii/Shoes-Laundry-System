@@ -1050,3 +1050,13 @@ export const INITIAL_RECIPES = {
   ],
   'SRV-05': [{ id_bahan: 'BHN-05', jumlah: 1 }],
 };
+
+export const INITIAL_CUSTOMERS = [
+  { id: 'PLG-01', nama: 'Fajar Mahendra', whatsapp: '0813-8821-4402' },
+  { id: 'PLG-02', nama: 'Nadia Putri', whatsapp: '0856-9102-3318' },
+  { id: 'PLG-03', nama: 'Dewi Lestari', whatsapp: '0812-7740-9811' },
+  { id: 'PLG-04', nama: 'Budi Santoso', whatsapp: '0811-2234-9012' },
+  { id: 'PLG-05', nama: 'Raka Pratama', whatsapp: '0812-3456-7890' },
+  { id: 'PLG-06', nama: 'Salsa Azzahra', whatsapp: '0878-5512-6601' },
+  { id: 'PLG-07', nama: 'Andi Wijaya', whatsapp: '0819-4402-1190' },
+];

@@ -109,12 +109,12 @@ export function HandoverPaymentPage({
   if (completedHandover) {
     return (
       <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <div className="banner-bone" style={{ backgroundColor: '#ecfdf5', borderColor: '#86efac' }}>
-          <div className="banner-icon-navy" style={{ backgroundColor: '#166534' }}>
+        <div className="banner-bone" style={{ backgroundColor: 'var(--color-success-surface)', borderColor: 'var(--color-success-border)' }}>
+          <div className="banner-icon-navy" style={{ backgroundColor: 'var(--color-success-text)' }}>
             <CheckIcon size={20} />
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: 800, color: '#166534' }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success-text)' }}>
               Serah Terima Berhasil!
             </h2>
             <p style={{ fontSize: '13.5px', color: 'var(--color-text-muted)', marginTop: '2px' }}>

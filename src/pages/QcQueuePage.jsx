@@ -1,16 +1,35 @@
 import { useMemo, useState } from 'react';
 import { ClockIcon, InboxIcon, RefreshIcon, SearchIcon } from '../components/Icons';
-import { INITIAL_QC_QUEUE } from '../data/mockData';
+import { INITIAL_ORDERS } from '../data/mockData';
 
-export function QcQueuePage({ onNotify }) {
+export function QcQueuePage({
+  orders = INITIAL_ORDERS,
+  onInspectOrder,
+  onNotify,
+}) {
   const [search, setSearch] = useState('');
-  const [filterMode, setFilterMode] = useState('semua'); // 'semua' | 'baru' | 'ulang'
+  const [filterMode, setFilterMode] = useState('semua');
   const [simulateEmpty, setSimulateEmpty] = useState(false);
+
+  const qcOrders = useMemo(
+    () =>
+      orders
+        .filter((o) => o.status === 'inspeksi_qc')
+        .map((o) => ({
+          id_pesanan: o.id_pesanan,
+          pelanggan: o.pelanggan.nama,
+          merek: o.sepatu.merek,
+          layanan: o.layanan.map((l) => l.nama),
+          estimasi_selesai: o.estimasi_selesai,
+          pemeriksaan_ulang: o.qc?.hasil === 'revisi',
+        })),
+    [orders]
+  );
 
   const filteredQueue = useMemo(() => {
     if (simulateEmpty) return [];
     const q = search.trim().toLowerCase();
-    return INITIAL_QC_QUEUE.filter((item) => {
+    return qcOrders.filter((item) => {
       if (filterMode === 'ulang' && !item.pemeriksaan_ulang) return false;
       if (filterMode === 'baru' && item.pemeriksaan_ulang) return false;
       if (!q) return true;
@@ -20,12 +39,12 @@ export function QcQueuePage({ onNotify }) {
         item.pelanggan.toLowerCase().includes(q)
       );
     });
-  }, [simulateEmpty, search, filterMode]);
+  }, [qcOrders, simulateEmpty, search, filterMode]);
 
-  const waitingCount = simulateEmpty ? 0 : INITIAL_QC_QUEUE.length;
+  const waitingCount = simulateEmpty ? 0 : qcOrders.length;
   const ulangCount = simulateEmpty
     ? 0
-    : INITIAL_QC_QUEUE.filter((item) => item.pemeriksaan_ulang).length;
+    : qcOrders.filter((item) => item.pemeriksaan_ulang).length;
 
   return (
     <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
@@ -80,7 +99,7 @@ export function QcQueuePage({ onNotify }) {
           />
         </div>
 
-        <div style={{ width: '200px' }}>
+        <div style={{ width: '210px' }}>
           <select
             className="select"
             aria-label="Filter Status"
@@ -134,7 +153,7 @@ export function QcQueuePage({ onNotify }) {
             <tbody>
               {filteredQueue.map((item) => (
                 <tr key={item.id_pesanan}>
-                  <td style={{ fontWeight: 700, color: 'var(--color-royal-blue)', whiteSpace: 'nowrap' }}>
+                  <td style={{ fontWeight: 700, color: 'var(--color-text-brand)', whiteSpace: 'nowrap' }}>
                     {item.id_pesanan}
                   </td>
                   <td>{item.pelanggan}</td>
@@ -153,7 +172,9 @@ export function QcQueuePage({ onNotify }) {
                       type="button"
                       className="btn btn-primary btn-sm"
                       onClick={() =>
-                        onNotify(`Membuka pemeriksaan Before-After untuk ${item.id_pesanan}`)
+                        onInspectOrder
+                          ? onInspectOrder(item.id_pesanan)
+                          : onNotify?.(`Membuka pemeriksaan Before-After untuk ${item.id_pesanan}`)
                       }
                     >
                       Periksa
