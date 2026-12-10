@@ -15,6 +15,13 @@ export function OrderSuccessPage({
     ? order.pembayaran.reduce((sum, p) => sum + p.jumlah, 0)
     : order.dp_dibayar ?? 0;
   const remaining = Math.max(0, (order.total_tagihan ?? 0) - totalPaid);
+  const estimasiFull = order.estimasi_jam
+    ? `${order.estimasi_selesai}, ${order.estimasi_jam}`
+    : order.estimasi_selesai;
+  const slaLabel =
+    order.sla_status_label ||
+    (remaining === 0 ? 'Lunas 100% · SLA Terkunci (EDF)' : 'SLA Terkunci (EDF)');
+  const klasterLabel = order.klaster_layanan || 'Klaster B · Cuci & Perawatan Reguler';
 
   return (
     <>
@@ -48,7 +55,15 @@ export function OrderSuccessPage({
               </div>
               <div className="detail-kv-row">
                 <span className="detail-kv-label">Estimasi Selesai</span>
-                <span className="detail-kv-value">: {order.estimasi_selesai}</span>
+                <strong style={{ color: 'var(--color-text-brand)' }}>: {estimasiFull}</strong>
+              </div>
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Klaster Layanan</span>
+                <span className="detail-kv-value">: {klasterLabel}</span>
+              </div>
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Proteksi SLA</span>
+                <span className="detail-kv-value">: {slaLabel}</span>
               </div>
               <div className="detail-kv-row">
                 <span className="detail-kv-label">Layanan</span>
@@ -89,6 +104,15 @@ export function OrderSuccessPage({
               </div>
               <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)', textAlign: 'center', marginBottom: '4px' }}>
                 ID Pesanan: {order.id_pesanan}
+              </div>
+              <hr style={{ border: 'none', borderTop: '1px dashed var(--color-border-strong)', margin: '2px 0' }} />
+              <div className="receipt-row" style={{ fontSize: '11.5px' }}>
+                <span>Est. Selesai</span>
+                <strong style={{ color: 'var(--color-text-brand)' }}>{estimasiFull}</strong>
+              </div>
+              <div className="receipt-row" style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                <span>Proteksi</span>
+                <span>{remaining === 0 ? 'Lunas · SLA Terkunci' : 'SLA Terkunci'}</span>
               </div>
               <hr style={{ border: 'none', borderTop: '1px dashed var(--color-border-strong)', margin: '2px 0' }} />
               <div className="receipt-row">
@@ -183,6 +207,14 @@ export function OrderSuccessPage({
                 <span>{order.tanggal_masuk}</span>
               </div>
               <div className="receipt-row">
+                <span>Estimasi Selesai</span>
+                <strong style={{ color: 'var(--color-text-brand)' }}>{estimasiFull}</strong>
+              </div>
+              <div className="receipt-row">
+                <span>Klaster &amp; SLA</span>
+                <span>{klasterLabel} ({remaining === 0 ? 'Lunas · SLA Terkunci' : 'SLA Terkunci'})</span>
+              </div>
+              <div className="receipt-row">
                 <span>Kasir</span>
                 <span>{order.kasir}</span>
               </div>
@@ -257,7 +289,7 @@ export function OrderSuccessPage({
                 </strong>
               </div>
               <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                Est. Selesai: {order.estimasi_selesai}
+                Est. Selesai: {estimasiFull}
               </span>
             </div>
             <div className="modal-actions">

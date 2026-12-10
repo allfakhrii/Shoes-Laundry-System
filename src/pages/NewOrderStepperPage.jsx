@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CameraIcon, CheckIcon, SearchIcon, UploadIcon } from '../components/Icons';
 import {
   INITIAL_CUSTOMERS,
@@ -6,6 +6,7 @@ import {
   createShoePhotoDataUrl,
   formatRupiah,
 } from '../data/mockData';
+import { formatIsoToIndoDate, predictOrderEta } from '../utils/etaPredictor';
 
 const STEPS = [
   { num: 1, title: 'Pelanggan' },
@@ -20,6 +21,9 @@ const TODAY_ISO = '2026-12-08';
 export function NewOrderStepperPage({
   customers = INITIAL_CUSTOMERS,
   services = INITIAL_SERVICES,
+  orders = [],
+  activeOrdersCount,
+  techniciansCount = 1,
   onAddCustomer,
   onCreateOrder,
   onNotify,
@@ -39,8 +43,16 @@ export function NewOrderStepperPage({
   const [merek, setMerek] = useState('');
   const [catatanKondisi, setCatatanKondisi] = useState('');
   const [estimasiSelesaiISO, setEstimasiSelesaiISO] = useState('2026-12-10');
+  const [estimasiJamWIB, setEstimasiJamWIB] = useState('17:00 WIB');
+  const [isEstimasiManual, setIsEstimasiManual] = useState(false);
   const [selectedServiceIds, setSelectedServiceIds] = useState([]);
   const [step2Error, setStep2Error] = useState('');
+  const [intakeTime] = useState(() => {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  });
 
   // Langkah 3: Foto 4 Sudut
   const [photos, setPhotos] = useState({
@@ -74,6 +86,32 @@ export function NewOrderStepperPage({
     () => services.filter((s) => selectedServiceIds.includes(s.id)),
     [services, selectedServiceIds]
   );
+
+  const etaPrediction = useMemo(
+    () =>
+      predictOrderEta({
+        selectedServices,
+        orders,
+        activeOrdersCount,
+        techniciansCount,
+        catatanKondisi,
+        todayISO: TODAY_ISO,
+        intakeTime,
+      }),
+    [selectedServices, orders, activeOrdersCount, techniciansCount, catatanKondisi, intakeTime]
+  );
+
+  useEffect(() => {
+    if (!isEstimasiManual && etaPrediction.hasServices) {
+      setEstimasiSelesaiISO(etaPrediction.predictedDateISO);
+      setEstimasiJamWIB(etaPrediction.predictedTimeLabel);
+    }
+  }, [
+    isEstimasiManual,
+    etaPrediction.hasServices,
+    etaPrediction.predictedDateISO,
+    etaPrediction.predictedTimeLabel,
+  ]);
 
   const totalTagihan = useMemo(
     () => selectedServices.reduce((sum, s) => sum + s.price, 0),
@@ -272,15 +310,23 @@ export function NewOrderStepperPage({
     }
 
     setDpError('');
-    const [yyyy, mm, dd] = estimasiSelesaiISO.split('-');
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const estimasiLabel = `${dd} ${months[Number(mm) - 1] ?? 'Des'} ${yyyy}`;
+    const estimasiLabel = formatIsoToIndoDate(estimasiSelesaiISO);
+    const isFullPaid = dp >= totalTagihan;
+    const slaStatusLabel = etaPrediction.slaProtection.deadlineGuardTriggered
+      ? 'Deadline Guard · Shift Berikutnya'
+      : isFullPaid
+        ? 'Lunas 100% · SLA Terkunci (EDF)'
+        : 'SLA Terkunci (EDF)';
 
     onCreateOrder({
       pelanggan: selectedCustomer,
       merek: merek.trim(),
       catatan_kondisi: catatanKondisi.trim() || 'Kondisi standar saat diterima.',
       estimasi_selesai: estimasiLabel,
+      estimasi_jam: estimasiJamWIB,
+      klaster_layanan: etaPrediction.clusters.service.label,
+      sla_terkunci: true,
+      sla_status_label: slaStatusLabel,
       layanan: selectedServices.map((s) => ({ id: s.id, nama: s.name, harga: s.price })),
       total_tagihan: totalTagihan,
       dp,
@@ -460,7 +506,25 @@ export function NewOrderStepperPage({
                 />
               </div>
               <div className="form-group">
-                <label className="form-label" htmlFor="shoe-est">Estimasi Selesai</label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <label className="form-label" htmlFor="shoe-est" style={{ marginBottom: 0 }}>
+                    Estimasi Selesai {!isEstimasiManual && etaPrediction.hasServices ? '(Otomatis)' : ''}
+                  </label>
+                  {isEstimasiManual && etaPrediction.hasServices && (
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      style={{ padding: '2px 8px', fontSize: '11.5px', height: 'auto' }}
+                      onClick={() => {
+                        setIsEstimasiManual(false);
+                        setEstimasiSelesaiISO(etaPrediction.predictedDateISO);
+                        setEstimasiJamWIB(etaPrediction.predictedTimeLabel);
+                      }}
+                    >
+                      Gunakan Prediksi
+                    </button>
+                  )}
+                </div>
                 <input
                   id="shoe-est"
                   type="date"
@@ -469,9 +533,15 @@ export function NewOrderStepperPage({
                   value={estimasiSelesaiISO}
                   onChange={(e) => {
                     setStep2Error('');
+                    setIsEstimasiManual(true);
                     setEstimasiSelesaiISO(e.target.value);
                   }}
                 />
+                {etaPrediction.hasServices && (
+                  <span style={{ fontSize: '11.5px', color: 'var(--color-text-muted)' }}>
+                    Target selesai: <strong>{estimasiJamWIB}</strong> (operasional 09:00–21:00 WIB)
+                  </span>
+                )}
               </div>
             </div>
 
@@ -536,6 +606,78 @@ export function NewOrderStepperPage({
               <strong style={{ color: 'var(--color-text-brand)' }}>
                 {formatRupiah(totalTagihan)}
               </strong>
+            </div>
+
+            <hr style={{ border: 'none', borderTop: '1px solid var(--color-border)', margin: '2px 0' }} />
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '13px', fontWeight: 700 }}>
+                  Prediksi Klaster &amp; Waktu Selesai
+                </span>
+                {etaPrediction.hasServices && (
+                  <span className="badge badge-info" style={{ fontSize: '11px' }}>
+                    {etaPrediction.predictedHours} jam kerja
+                  </span>
+                )}
+              </div>
+
+              {!etaPrediction.hasServices ? (
+                <p style={{ fontSize: '12.5px', color: 'var(--color-text-muted)', margin: 0 }}>
+                  Pilih minimal 1 layanan untuk mengelompokkan klaster layanan, cek kesibukan teknisi, dan menghitung tanggal + jam selesai.
+                </p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12.5px', color: 'var(--color-text-muted)' }}>
+                  <div className="receipt-row" style={{ alignItems: 'center' }}>
+                    <span>Klaster Layanan</span>
+                    <span className={`badge ${etaPrediction.clusters.service.badgeClass}`} style={{ fontSize: '11px' }}>
+                      {etaPrediction.clusters.service.label}
+                    </span>
+                  </div>
+                  <div className="receipt-row">
+                    <span>Estimasi Selesai</span>
+                    <strong style={{ color: 'var(--color-text-brand)', textAlign: 'right' }}>
+                      {etaPrediction.predictedFullLabel}
+                    </strong>
+                  </div>
+                  <div className="receipt-row">
+                    <span>Beban Teknisi ({etaPrediction.clusters.technician.ordersPerTech} order/teknisi)</span>
+                    <span>{etaPrediction.clusters.technician.label}</span>
+                  </div>
+                  <div className="receipt-row">
+                    <span>Pola Tanggal</span>
+                    <span>{etaPrediction.clusters.day.label}</span>
+                  </div>
+                  <div className="receipt-row">
+                    <span>Rincian Jam (Layanan / Antrean)</span>
+                    <span>
+                      {etaPrediction.breakdown.serviceHours}j / {etaPrediction.breakdown.baseHours + etaPrediction.breakdown.queueHours}j
+                      {etaPrediction.breakdown.hasHeavyCondition ? ` (+${etaPrediction.breakdown.conditionHours}j kondisi)` : ''}
+                      {etaPrediction.breakdown.peakHours > 0 ? ` (+${etaPrediction.breakdown.peakHours}j puncak)` : ''}
+                    </span>
+                  </div>
+
+                  <div
+                    style={{
+                      marginTop: '4px',
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      border: `1px solid ${etaPrediction.slaProtection.deadlineGuardTriggered ? 'var(--color-warning, #d97706)' : 'var(--color-border)'}`,
+                      background: 'var(--color-bg-card)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '3px',
+                    }}
+                  >
+                    <strong style={{ fontSize: '11.5px', color: 'var(--color-text-brand)' }}>
+                      {etaPrediction.slaProtection.badgeLabel}
+                    </strong>
+                    <span style={{ fontSize: '11.5px', lineHeight: 1.4 }}>
+                      {etaPrediction.slaProtection.explanation}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {step2Error && (
@@ -673,8 +815,25 @@ export function NewOrderStepperPage({
                 <span className="detail-kv-value">: {catatanKondisi || '-'}</span>
               </div>
               <div className="detail-kv-row">
+                <span className="detail-kv-label">Klaster Layanan</span>
+                <span className="detail-kv-value">: {etaPrediction.clusters.service.label}</span>
+              </div>
+              <div className="detail-kv-row">
                 <span className="detail-kv-label">Estimasi Selesai</span>
-                <span className="detail-kv-value">: {estimasiSelesaiISO}</span>
+                <span className="detail-kv-value">
+                  : {formatIsoToIndoDate(estimasiSelesaiISO)}, {estimasiJamWIB}
+                  {etaPrediction.hasServices && !isEstimasiManual
+                    ? ` (${etaPrediction.predictedHours} jam kerja)`
+                    : ''}
+                </span>
+              </div>
+              <div className="detail-kv-row">
+                <span className="detail-kv-label">Proteksi Jadwal</span>
+                <span className="detail-kv-value">
+                  : {Number(dpInput) >= totalTagihan && totalTagihan > 0
+                    ? 'Lunas 100% · SLA Terkunci (EDF)'
+                    : etaPrediction.slaProtection.badgeLabel}
+                </span>
               </div>
             </div>
             <hr style={{ border: 'none', borderTop: '1px solid var(--color-border)', margin: 0 }} />

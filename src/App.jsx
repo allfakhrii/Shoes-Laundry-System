@@ -229,6 +229,10 @@ export function App() {
     merek,
     catatan_kondisi,
     estimasi_selesai,
+    estimasi_jam,
+    klaster_layanan,
+    sla_terkunci,
+    sla_status_label,
     layanan,
     total_tagihan,
     dp,
@@ -243,6 +247,10 @@ export function App() {
       id_pesanan: orderId,
       tanggal_masuk: waktu,
       estimasi_selesai,
+      estimasi_jam: estimasi_jam || '17:00 WIB',
+      klaster_layanan: klaster_layanan || 'Klaster B · Cuci & Perawatan Reguler',
+      sla_terkunci: sla_terkunci ?? true,
+      sla_status_label: sla_status_label || (dp >= total_tagihan ? 'Lunas 100% · SLA Terkunci (EDF)' : 'SLA Terkunci (EDF)'),
       status: 'antrean_masuk',
       pelanggan: {
         nama: pelanggan.nama,
@@ -802,6 +810,8 @@ export function App() {
             <NewOrderStepperPage
               customers={customers}
               services={services}
+              orders={orders}
+              techniciansCount={users.filter((u) => u.peran === 'teknisi' && u.aktif !== false).length}
               onAddCustomer={handleAddCustomer}
               onCreateOrder={handleCreateOrder}
               onNotify={setToast}
